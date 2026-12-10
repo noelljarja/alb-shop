@@ -1,6 +1,7 @@
 import { PLATFORMS } from "@/db/schema";
 import type { AdapterConfig } from "@/shared/types";
 import { button, input } from "../../ui";
+import { SubmitButton } from "@/app/admin/SubmitButton";
 
 export interface ShopFormValues {
   name: string;
@@ -103,7 +104,7 @@ export function ShopForm({ values, action, submitLabel, isEdit }: { values: Shop
           <textarea name="adapterConfigJson" rows={3} placeholder='{"apiBase": "https://shop.al/store"}' className={`${input} font-mono text-xs`} />
         </Field>
       </details>
-      <button className={button}>{submitLabel}</button>
+      <SubmitButton className={button}>{submitLabel}</SubmitButton>
     </form>
   );
 }

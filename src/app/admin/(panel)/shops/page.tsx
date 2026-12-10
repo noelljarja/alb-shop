@@ -3,6 +3,7 @@ import { and, asc, eq, like, or, type SQL } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { SHOP_STATUSES } from "@/db/schema";
 import { Badge, button, Flash, input, timeAgo } from "../../ui";
+import { SubmitButton } from "@/app/admin/SubmitButton";
 
 export default async function ShopsAdmin({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
@@ -26,7 +27,7 @@ export default async function ShopsAdmin({ searchParams }: { searchParams: Promi
             <option key={s}>{s}</option>
           ))}
         </select>
-        <button className={button}>Filter</button>
+        <SubmitButton className={button} pendingLabel="Loading…">Filter</SubmitButton>
       </form>
       <div className="overflow-x-auto rounded-xl border border-stone-200 bg-white">
         <table className="w-full text-left">

@@ -7,6 +7,7 @@ import { githubConfigured } from "@/lib/github";
 import { deleteShop, setShopStatus, syncNow, updateShop } from "../../../actions";
 import { Badge, button, buttonLight, Card, Flash, input, PreviewTable, timeAgo } from "../../../ui";
 import { ShopForm } from "../ShopForm";
+import { SubmitButton } from "@/app/admin/SubmitButton";
 
 export const maxDuration = 100;
 
@@ -49,13 +50,13 @@ export default async function ShopAdmin({ params, searchParams }: { params: Prom
         <div className="flex flex-wrap gap-2">
           <Link href={`/admin/shops/${id}?preview=1`} className={buttonLight}>Test preview</Link>
           <form action={syncNow.bind(null, id, false)}>
-            <button className={button} title={githubConfigured() ? "Starts the GitHub workflow for this shop" : "Marks the shop due for the next scheduled run"}>Sync now</button>
+            <SubmitButton className={button} title={githubConfigured() ? "Starts the GitHub workflow for this shop" : "Marks the shop due for the next scheduled run"}>Sync now</SubmitButton>
           </form>
           <form action={syncNow.bind(null, id, true)}>
-            <button className={buttonLight} title="Discard the saved cursor and start a full pass">Restart full sync</button>
+            <SubmitButton className={buttonLight} title="Discard the saved cursor and start a full pass">Restart full sync</SubmitButton>
           </form>
           <form action={setShopStatus.bind(null, id, shop.status === "paused" ? "active" : "paused")}>
-            <button className={buttonLight}>{shop.status === "paused" ? "Activate" : "Pause"}</button>
+            <SubmitButton className={buttonLight}>{shop.status === "paused" ? "Activate" : "Pause"}</SubmitButton>
           </form>
         </div>
       </div>
@@ -119,7 +120,7 @@ export default async function ShopAdmin({ params, searchParams }: { params: Prom
             <form action={deleteShop.bind(null, id)} className="space-y-2">
               <p className="text-stone-600">Deletes the shop and all its products. Type DELETE to confirm.</p>
               <input name="confirm" className={input} placeholder="DELETE" />
-              <button className="rounded-md bg-red-700 px-3 py-1.5 font-medium text-white hover:bg-red-800">Delete shop</button>
+              <SubmitButton className="rounded-md bg-red-700 px-3 py-1.5 font-medium text-white hover:bg-red-800" pendingLabel="Deleting…">Delete shop</SubmitButton>
             </form>
           </Card>
         </div>

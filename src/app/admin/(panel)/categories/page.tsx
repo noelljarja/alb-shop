@@ -2,6 +2,7 @@ import { and, asc, eq, isNull, sql, type SQL } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { mapCategories, rerunCategorizer, resetAiCategories } from "../../actions";
 import { button, buttonLight, Flash, input } from "../../ui";
+import { SubmitButton } from "@/app/admin/SubmitButton";
 
 /** Map shop categories onto the global tree, one by one or in bulk. */
 export default async function CategoryMapping({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
@@ -46,10 +47,10 @@ export default async function CategoryMapping({ searchParams }: { searchParams: 
         <h1 className="text-xl font-bold">Category mapping</h1>
         <div className="flex flex-wrap gap-2">
           <form action={rerunCategorizer}>
-            <button className={buttonLight} title="Re-apply keyword rules to every category not mapped by hand or by the AI review">Re-run automatic mapping</button>
+            <SubmitButton className={buttonLight} title="Re-apply keyword rules to every category not mapped by hand or by the AI review" pendingLabel="Re-mapping… (can take a minute)">Re-run automatic mapping</SubmitButton>
           </form>
           <form action={resetAiCategories}>
-            <button className={buttonLight} title="Drop all AI review answers; the keyword rules decide again and the next review may look again">Reset AI mappings</button>
+            <SubmitButton className={buttonLight} title="Drop all AI review answers; the keyword rules decide again and the next review may look again" pendingLabel="Resetting…" confirm="Drop all AI category answers? The keyword rules decide again.">Reset AI mappings</SubmitButton>
           </form>
         </div>
       </div>
@@ -69,14 +70,14 @@ export default async function CategoryMapping({ searchParams }: { searchParams: 
           ))}
         </select>
         <input name="q" defaultValue={sp.q} placeholder="Search path" className={`${input} max-w-56`} />
-        <button className={button}>Filter</button>
+        <SubmitButton className={button} pendingLabel="Loading…">Filter</SubmitButton>
       </form>
 
       <form action={mapCategories} className="space-y-3">
         <div className="flex flex-wrap items-center gap-2 rounded-lg border border-stone-200 bg-white p-3">
           <span className="font-medium">Map selected to</span>
           <CategorySelect name="categoryId" />
-          <button className={button}>Apply to selected</button>
+          <SubmitButton className={button}>Apply to selected</SubmitButton>
         </div>
         <div className="overflow-x-auto rounded-xl border border-stone-200 bg-white">
           <table className="w-full text-left">

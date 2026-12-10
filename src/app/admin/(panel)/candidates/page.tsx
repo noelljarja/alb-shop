@@ -2,6 +2,7 @@ import { desc, eq, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { addCandidateManually, approveCandidate, rejectCandidate, runDiscoveryNow } from "../../actions";
 import { Badge, button, buttonLight, Card, Flash, input, timeAgo } from "../../ui";
+import { SubmitButton } from "@/app/admin/SubmitButton";
 
 const STATUSES = ["pending", "approved", "rejected"] as const;
 
@@ -22,10 +23,10 @@ export default async function Candidates({ searchParams }: { searchParams: Promi
         <div className="flex gap-2">
           <form action={addCandidateManually} className="flex gap-2">
             <input name="url" placeholder="https://new-shop.al" required className={`${input} w-64`} />
-            <button className={buttonLight}>Add manually</button>
+            <SubmitButton className={buttonLight}>Add manually</SubmitButton>
           </form>
           <form action={runDiscoveryNow}>
-            <button className={button}>Run discovery now</button>
+            <SubmitButton className={button}>Run discovery now</SubmitButton>
           </form>
         </div>
       </div>
@@ -83,10 +84,10 @@ export default async function Candidates({ searchParams }: { searchParams: Promi
                   {c.status === "pending" ? (
                     <div className="flex gap-2">
                       <form action={approveCandidate.bind(null, c.id)}>
-                        <button className="rounded-md bg-green-700 px-2.5 py-1 text-white hover:bg-green-800">Approve</button>
+                        <SubmitButton className="rounded-md bg-green-700 px-2.5 py-1 text-white hover:bg-green-800" pendingLabel="Adding shop…">Approve</SubmitButton>
                       </form>
                       <form action={rejectCandidate.bind(null, c.id)}>
-                        <button className={buttonLight}>Reject</button>
+                        <SubmitButton className={buttonLight}>Reject</SubmitButton>
                       </form>
                     </div>
                   ) : c.status === "rejected" ? (
@@ -94,7 +95,7 @@ export default async function Candidates({ searchParams }: { searchParams: Promi
                       <Badge>{c.notes ? "auto-rejected" : "rejected"}</Badge>
                       {c.notes && <span className="text-xs text-stone-500">{c.notes}</span>}
                       <form action={approveCandidate.bind(null, c.id)}>
-                        <button className={buttonLight}>Approve anyway</button>
+                        <SubmitButton className={buttonLight} pendingLabel="Adding shop…">Approve anyway</SubmitButton>
                       </form>
                     </div>
                   ) : (

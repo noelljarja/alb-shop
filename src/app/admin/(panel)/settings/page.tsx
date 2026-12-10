@@ -3,6 +3,7 @@ import { db, schema } from "@/db";
 import { githubConfigured } from "@/lib/github";
 import { saveSettings } from "../../actions";
 import { button, Card, Flash, input, timeAgo } from "../../ui";
+import { SubmitButton } from "@/app/admin/SubmitButton";
 
 export default async function Settings({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
@@ -34,7 +35,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
           <p className="mb-2 text-stone-500">Shops that asked not to be listed. They are paused and discovery skips them. One domain per line.</p>
           <textarea name="optOut" rows={4} defaultValue={((optOut?.value as string[]) ?? []).join("\n")} className={`${input} font-mono`} />
         </Card>
-        <button className={button}>Save settings</button>
+        <SubmitButton className={button} pendingLabel="Saving…">Save settings</SubmitButton>
       </form>
       <Card title="Integrations">
         <ul className="space-y-1 text-stone-600">

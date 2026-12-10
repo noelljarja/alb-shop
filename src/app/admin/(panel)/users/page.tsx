@@ -2,6 +2,7 @@ import { desc } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { addUser, deleteUser, resetUserPassword, setUserActive } from "../../actions";
 import { button, buttonLight, Card, Flash, input, timeAgo } from "../../ui";
+import { SubmitButton } from "@/app/admin/SubmitButton";
 
 export default async function UsersPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
@@ -28,7 +29,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
             <span className="mb-1 block font-medium">Password (min. 10 characters)</span>
             <input name="password" type="password" required minLength={10} autoComplete="new-password" className={input} />
           </label>
-          <button className={button}>Add user</button>
+          <SubmitButton className={button}>Add user</SubmitButton>
         </form>
       </Card>
 
@@ -58,18 +59,18 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                     <form action={resetUserPassword} className="flex gap-1.5">
                       <input type="hidden" name="id" value={u.id} />
                       <input name="password" type="password" minLength={10} required autoComplete="new-password" placeholder="min. 10" className={`${input} w-32`} />
-                      <button className={buttonLight}>Set</button>
+                      <SubmitButton className={buttonLight}>Set</SubmitButton>
                     </form>
                   </td>
                   <td className="flex justify-end gap-1.5 py-2">
                     <form action={setUserActive}>
                       <input type="hidden" name="id" value={u.id} />
                       <input type="hidden" name="active" value={u.active ? "0" : "1"} />
-                      <button className={buttonLight}>{u.active ? "Deactivate" : "Reactivate"}</button>
+                      <SubmitButton className={buttonLight}>{u.active ? "Deactivate" : "Reactivate"}</SubmitButton>
                     </form>
                     <form action={deleteUser}>
                       <input type="hidden" name="id" value={u.id} />
-                      <button className={`${buttonLight} text-red-700`}>Delete</button>
+                      <SubmitButton className={`${buttonLight} text-red-700`} pendingLabel="Deleting…" confirm="Delete this user?">Delete</SubmitButton>
                     </form>
                   </td>
                 </tr>

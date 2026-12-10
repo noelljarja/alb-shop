@@ -196,13 +196,13 @@ export async function resetAiCategories() {
   await db.update(schema.shopCategories).set({ aiCheckedAt: null }).where(sql`${schema.shopCategories.aiCheckedAt} IS NOT NULL`);
   await db.update(schema.products).set({ aiCategoryId: null }).where(sql`${schema.products.aiCategoryId} IS NOT NULL`);
   const r = await recategorizeAll();
-  redirect(`/admin/categories?msg=remapped-${r.remapped}`);
+  redirect(`/admin/categories?msg=remapped-${r.remapped}-${r.products}`);
 }
 
 export async function rerunCategorizer() {
   await requireAdmin();
   const r = await recategorizeAll();
-  redirect(`/admin/categories?msg=remapped-${r.remapped}`);
+  redirect(`/admin/categories?msg=remapped-${r.remapped}-${r.products}`);
 }
 
 export async function updateCategory(id: number, form: FormData) {

@@ -7,6 +7,7 @@ import { domainOf } from "@/shared/normalize";
 import { addShop } from "../../../actions";
 import { button, Card, input, PreviewTable } from "../../../ui";
 import { ShopForm } from "../ShopForm";
+import { SubmitButton } from "@/app/admin/SubmitButton";
 
 export const maxDuration = 100;
 
@@ -32,7 +33,7 @@ export default async function NewShop({ searchParams }: { searchParams: Promise<
       <Card title="1. Shop address">
         <form className="flex gap-2">
           <input name="url" defaultValue={url} placeholder="https://dyqani.al" required className={`${input} max-w-lg`} />
-          <button className={button}>Detect</button>
+          <SubmitButton className={button} pendingLabel="Detecting…">Detect</SubmitButton>
         </form>
         {error && <p className="mt-2 text-red-700">Could not reach the site: {error}</p>}
         {existing && (

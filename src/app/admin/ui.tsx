@@ -44,10 +44,28 @@ const MESSAGES: Record<string, string> = {
   "github-not-configured": "GitHub is not configured; discovery runs on its daily schedule.",
 };
 
+/** Messages that report a problem (shown in red); everything else is a success (green). */
+const PROBLEMS = /^(confirm|invalid|password-needs|email-already|github-not-configured|error)/;
+
+function messageText(msg: string): string {
+  const remap = /^remapped-(\d+)-(\d+)$/.exec(msg);
+  if (remap) return `Done: ${remap[1]} shop categories got a new mapping and ${remap[2]} products changed category.`;
+  const text = MESSAGES[msg] ?? msg.replace(/-/g, " ");
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 export function Flash({ msg }: { msg?: string }) {
   if (!msg) return null;
-  const text = MESSAGES[msg] ?? msg.replace(/-/g, " ");
-  return <div className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-blue-900">{text}</div>;
+  const problem = PROBLEMS.test(msg);
+  return (
+    <div
+      role={problem ? "alert" : "status"}
+      className={`flex items-start gap-2 rounded-lg border px-4 py-2 ${problem ? "border-red-200 bg-red-50 text-red-900" : "border-green-200 bg-green-50 text-green-900"}`}
+    >
+      <span aria-hidden>{problem ? "⚠" : "✓"}</span>
+      <span>{messageText(msg)}</span>
+    </div>
+  );
 }
 
 export function PreviewTable({ products }: { products: ScrapedProduct[] }) {

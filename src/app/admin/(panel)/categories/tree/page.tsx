@@ -2,6 +2,7 @@ import { asc } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { updateCategory } from "../../../actions";
 import { buttonLight, input } from "../../../ui";
+import { SubmitButton } from "@/app/admin/SubmitButton";
 
 export default async function CategoryTree() {
   const cats = await db.select().from(schema.categories).orderBy(asc(schema.categories.sort));
@@ -13,7 +14,7 @@ export default async function CategoryTree() {
       <input name="nameEn" defaultValue={c.nameEn} className={`${input} col-span-2`} />
       <textarea name="keywords" defaultValue={c.keywords.join(", ")} rows={2} className={`${input} col-span-6 font-mono text-xs`} />
       <div className="col-span-1 flex flex-col gap-1">
-        <button className={buttonLight}>Save</button>
+        <SubmitButton className={buttonLight} pendingLabel="Saving…">Save</SubmitButton>
         <span className="text-xs text-stone-400">/{c.slug}</span>
       </div>
     </form>
