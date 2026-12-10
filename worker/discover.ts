@@ -7,11 +7,16 @@
  *   seed        – data/seed-candidates.txt
  *   links       – outbound links on known shops' home pages and on data/discovery-sources.json "pages"
  *   search      – Brave Search API, when BRAVE_SEARCH_KEY is set (a few queries per run, rotating daily)
+ *   gemini      – Google Search through Gemini ("grounding"), when GEMINI_API_KEY is set: rarely, one
+ *                 request every GEMINI_SEARCH_DAYS days (default 7) covering 3 rotating queries, or when
+ *                 GEMINI_SEARCH=1 (manual runs). Whether a free key allows it depends on Google's free
+ *                 tier; if not, the run logs why and carries on.
  *
  * Every verified site is posted: passing ones as "pending" for review, the rest as "rejected" with an
  * "auto:" note, so they are not checked again every day (a re-check that passes revives them).
  *
- * Env: WORKER_API_URL, WORKER_TOKEN, BRAVE_SEARCH_KEY (optional), TIME_BUDGET_MIN (default 50),
+ * Env: WORKER_API_URL, WORKER_TOKEN, BRAVE_SEARCH_KEY (optional), GEMINI_API_KEY (optional),
+ *      GEMINI_SEARCH_MODEL (default gemini-2.5-flash), GEMINI_SEARCH_DAYS, GEMINI_SEARCH, TIME_BUDGET_MIN (default 50),
  *      MAX_VERIFY (default 250), SEARCH_QUERIES (per run, default 6), CONCURRENCY (default 6).
  */
 import { readFileSync } from "node:fs";
@@ -123,6 +128,40 @@ async function braveSearch(query: string, key: string): Promise<string[]> {
   return (data.web?.results ?? []).map((r) => new URL(r.url).origin);
 }
 
+/**
+ * Ask Gemini to search Google for Albanian webshops. Returns site origins found in the answer text and
+ * in the cited sources (their titles are usually the site's domain; the links are Google redirects).
+ */
+async function geminiSearch(queries: string[], key: string): Promise<string[]> {
+  const model = process.env.GEMINI_SEARCH_MODEL || "gemini-2.5-flash";
+  const prompt = `Search Google for online shops (webshops where you can order and pay online) that sell in
+Albanian to customers in Albania or Kosovo. Use these searches:
+${queries.map((q) => `- ${q}`).join("\n")}
+List the home page address of every such webshop you find, one per line, nothing else. Leave out
+marketplaces like Facebook or Instagram, news sites, blogs and directories.`;
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+    method: "POST",
+    headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
+    body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], tools: [{ google_search: {} }] }),
+    signal: AbortSignal.timeout(90_000),
+  });
+  const body = (await res.json()) as {
+    candidates?: { content?: { parts?: { text?: string }[] }; groundingMetadata?: { groundingChunks?: { web?: { uri?: string; title?: string } }[] } }[];
+    error?: { message?: string };
+  };
+  if (!res.ok) throw new Error(`Gemini ${res.status}: ${body.error?.message ?? "error"}`);
+  const c = body.candidates?.[0];
+  const text = [
+    ...(c?.content?.parts ?? []).map((p) => p.text ?? ""),
+    ...(c?.groundingMetadata?.groundingChunks ?? []).flatMap((g) => [g.web?.title ?? "", /grounding-api-redirect/.test(g.web?.uri ?? "") ? "" : (g.web?.uri ?? "")]),
+  ].join("\n");
+  const out = new Set<string>();
+  for (const m of text.matchAll(/\b(?:https?:\/\/)?((?:[a-z0-9-]+\.)+(?:al|com|net|shop|store|online|eu|org|info|xk|mk|me|co|biz))\b/gi)) {
+    out.add(`https://${m[1].toLowerCase()}`);
+  }
+  return [...out];
+}
+
 async function main() {
   const http = new HttpClient({ delayMs: 1500 });
   const { domains, shopUrls, suggestions } = await api.knownDomains();
@@ -189,6 +228,25 @@ async function main() {
     }
   } else {
     log("Search API skipped (BRAVE_SEARCH_KEY not set)");
+  }
+
+  // 5. Google search through Gemini: rarely (one request every few days, or on request).
+  const gemini = process.env.GEMINI_API_KEY;
+  const everyDays = Math.max(1, Number(process.env.GEMINI_SEARCH_DAYS ?? 7));
+  const day = Math.floor(Date.now() / 86_400_000);
+  const forced = process.env.GEMINI_SEARCH === "1" || process.env.GEMINI_SEARCH === "true";
+  if (gemini && sources.queries.length && (forced || day % everyDays === 0)) {
+    const round = Math.floor(day / everyDays);
+    const qs = [0, 1, 2].map((i) => sources.queries[(round * 3 + i) % sources.queries.length]);
+    try {
+      const results = await geminiSearch(qs, gemini);
+      for (const r of results) add(r, "search:gemini");
+      log(`Gemini Google search (${qs.join(" | ")}): ${results.length} sites`);
+    } catch (err) {
+      log(`Gemini Google search skipped: ${(err as Error).message}`);
+    }
+  } else if (gemini) {
+    log(`Gemini Google search: not today (runs every ${everyDays} days; next in ${everyDays - (day % everyDays)})`);
   }
 
   // Suggestions first, then seed, then the rest; cap the run.

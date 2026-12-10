@@ -6,6 +6,11 @@ on:
   schedule:
     - cron: "41 3 * * *" # daily, 03:41 UTC
   workflow_dispatch:
+    inputs:
+      gemini_search:
+        description: "Also search Google through Gemini this run (otherwise once a week)"
+        type: boolean
+        default: false
 
 concurrency:
   group: discover
@@ -22,6 +27,8 @@ jobs:
       WORKER_API_URL: ${{ secrets.WORKER_API_URL }}
       WORKER_TOKEN: ${{ secrets.WORKER_TOKEN }}
       BRAVE_SEARCH_KEY: ${{ secrets.BRAVE_SEARCH_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GEMINI_SEARCH: ${{ inputs.gemini_search }}
       TIME_BUDGET_MIN: "55"
     steps:
       - uses: actions/checkout@v5
