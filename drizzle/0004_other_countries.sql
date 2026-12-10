@@ -1,0 +1,1 @@
+ALTER TABLE `shops` MODIFY COLUMN `country` enum('AL','XK','MK','ME','OT') NOT NULL DEFAULT 'AL';

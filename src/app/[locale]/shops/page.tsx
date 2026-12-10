@@ -7,7 +7,7 @@ import { qs } from "@/lib/format";
 import { ShopCard } from "@/components/ShopCard";
 
 export const dynamic = "force-dynamic";
-const COUNTRIES: Country[] = ["AL", "XK", "MK", "ME"];
+const COUNTRIES: Country[] = ["AL", "XK", "MK", "ME", "OT"];
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("shops");

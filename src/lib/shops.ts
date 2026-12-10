@@ -19,7 +19,7 @@ export async function uniqueSlug(name: string, excludeId?: number): Promise<stri
 export interface NewShop {
   name: string;
   url: string;
-  country: "AL" | "XK" | "MK" | "ME";
+  country: "AL" | "XK" | "MK" | "ME" | "OT";
   currency: string;
   platform: Platform;
   needsBrowser?: boolean;

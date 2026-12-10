@@ -10,7 +10,7 @@ import { db, pool, schema } from "../src/db";
 import { domainOf, slugify } from "../src/shared/normalize";
 
 type CatNode = { slug: string; nameSq: string; nameEn: string; icon?: string; keywords: string[]; children?: CatNode[] };
-type SeedShop = { name: string; url: string; country?: "AL" | "XK" | "MK" | "ME"; currency?: string; category?: string; featured?: boolean };
+type SeedShop = { name: string; url: string; country?: "AL" | "XK" | "MK" | "ME" | "OT"; currency?: string; category?: string; featured?: boolean };
 
 const dataDir = path.resolve(process.cwd(), "data");
 
@@ -64,7 +64,7 @@ async function seedShops() {
       url,
       domain,
       country: s.country ?? "AL",
-      currency: s.currency ?? (s.country === "XK" || s.country === "ME" ? "EUR" : s.country === "MK" ? "MKD" : "ALL"),
+      currency: s.currency ?? (s.country === "XK" || s.country === "ME" || s.country === "OT" ? "EUR" : s.country === "MK" ? "MKD" : "ALL"),
       source: "seed",
       status: "active",
       featured: s.featured ?? false,

@@ -81,7 +81,8 @@
     "AL": "Albania",
     "XK": "Kosovo",
     "MK": "North Macedonia",
-    "ME": "Montenegro"
+    "ME": "Montenegro",
+    "OT": "Other"
   },
   "suggest": {
     "title": "Suggest a shop",

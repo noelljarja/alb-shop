@@ -10,7 +10,7 @@ import { CategoryIcon } from "./CategoryIcon";
 type Raw = Record<string, string | string[] | undefined>;
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 const num = (v: string | undefined) => (v && /^\d+(\.\d+)?$/.test(v) ? Number(v) : undefined);
-const COUNTRIES = ["AL", "XK", "MK", "ME"] as const;
+const COUNTRIES = ["AL", "XK", "MK", "ME", "OT"] as const;
 const SORTS = ["relevance", "newest", "price_asc", "price_desc", "popular"] as const;
 
 export function parseSearchParams(raw: Raw): SearchParams {

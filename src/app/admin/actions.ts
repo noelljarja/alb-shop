@@ -11,7 +11,7 @@ import { PLATFORMS } from "@/db/schema";
 import type { AdapterConfig, Platform } from "@/shared/types";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
-const COUNTRIES = ["AL", "XK", "MK", "ME"] as const;
+const COUNTRIES = ["AL", "XK", "MK", "ME", "OT"] as const;
 type Country = (typeof COUNTRIES)[number];
 const country = (v: string): Country => (COUNTRIES.includes(v as Country) ? (v as Country) : "AL");
 const platform = (v: string): Platform => (PLATFORMS.includes(v as Platform) ? (v as Platform) : "generic");
@@ -158,7 +158,7 @@ export async function approveCandidate(id: number) {
     name: c.name || c.domain,
     url: c.url,
     country: country(c.country ?? "AL"),
-    currency: c.country === "XK" || c.country === "ME" ? "EUR" : c.country === "MK" ? "MKD" : "ALL",
+    currency: c.country === "XK" || c.country === "ME" || c.country === "OT" ? "EUR" : c.country === "MK" ? "MKD" : "ALL",
     platform: platform(c.detectedPlatform ?? "generic"),
     languageScore: c.languageScore,
     source: c.foundVia === "suggestion" ? "suggested" : "discovered",

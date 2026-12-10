@@ -68,7 +68,7 @@ export const shopInfoRequest = z.object({
   needsBrowser: z.boolean(),
   logoUrl: z.string().max(1000).nullish(),
   currency: z.string().length(3).optional(),
-  country: z.enum(["AL", "XK", "MK", "ME"]).optional(),
+  country: z.enum(["AL", "XK", "MK", "ME", "OT"]).optional(),
   languageScore: z.number().int().optional(),
 });
 

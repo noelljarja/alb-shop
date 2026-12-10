@@ -14,7 +14,7 @@ import { SearchBox } from "@/components/SearchBox";
 import { ShopCard } from "@/components/ShopCard";
 
 export const dynamic = "force-dynamic";
-const COUNTRIES: Country[] = ["AL", "XK", "MK", "ME"];
+const COUNTRIES: Country[] = ["AL", "XK", "MK", "ME", "OT"];
 
 export default async function Home({
   params,

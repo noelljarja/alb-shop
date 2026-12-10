@@ -29,7 +29,7 @@ export function ShopLogo({ src, name, size = 32 }: { src: string | null; name: s
 export function CountryBadge({ country, label }: { country: string; label?: string }) {
   return (
     <span title={label} className="rounded bg-stone-100 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-stone-600">
-      {country}
+      {country === "OT" ? (label ?? country) : country}
     </span>
   );
 }

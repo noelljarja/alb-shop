@@ -362,6 +362,12 @@
     "country": "AL"
   },
   {
+    "name": "Fri",
+    "url": "https://fri.swiss",
+    "country": "OT",
+    "currency": "CHF"
+  },
+  {
     "name": "Fyella",
     "url": "https://fyella.com",
     "country": "XK"
@@ -476,6 +482,12 @@
     "name": "Irfa Roloder",
     "url": "https://irfa-roloder.com",
     "country": "XK"
+  },
+  {
+    "name": "Islam Shop",
+    "url": "https://islamshop.ch",
+    "country": "OT",
+    "currency": "CHF"
   },
   {
     "name": "iStore Albania",
@@ -686,6 +698,11 @@
     "country": "AL"
   },
   {
+    "name": "Opus Perfumes",
+    "url": "https://opusperfumes.com",
+    "country": "OT"
+  },
+  {
     "name": "Ora",
     "url": "https://ora-ks.com",
     "country": "XK"
@@ -720,6 +737,11 @@
     "name": "Pluto",
     "url": "https://pluto.al",
     "country": "AL"
+  },
+  {
+    "name": "Prato Erboso",
+    "url": "https://pratoerboso.com",
+    "country": "OT"
   },
   {
     "name": "Provit",
@@ -848,6 +870,11 @@
     "name": "Sirena",
     "url": "https://sirena.al",
     "country": "AL"
+  },
+  {
+    "name": "Sofa Turkey",
+    "url": "https://www.sofaturkey.com",
+    "country": "OT"
   },
   {
     "name": "Special Gifts",
@@ -979,6 +1006,11 @@
     "name": "Whisbear",
     "url": "https://whisbear.al",
     "country": "AL"
+  },
+  {
+    "name": "Ylenia Group",
+    "url": "https://yleniagroup.com",
+    "country": "OT"
   },
   {
     "name": "Yodeyma",

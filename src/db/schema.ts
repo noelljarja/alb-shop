@@ -28,7 +28,7 @@ export const PLATFORMS = [
   "browser",
 ] as const;
 export const SHOP_STATUSES = ["active", "paused", "error", "pending"] as const;
-export const COUNTRIES = ["AL", "XK", "MK", "ME"] as const;
+export const COUNTRIES = ["AL", "XK", "MK", "ME", "OT"] as const; // OT = other countries ("Të tjerë")
 
 const now = sql`CURRENT_TIMESTAMP`;
 

@@ -46,6 +46,7 @@ export function ShopForm({ values, action, submitLabel, isEdit }: { values: Shop
             <option value="XK">Kosovo</option>
             <option value="MK">North Macedonia</option>
             <option value="ME">Montenegro</option>
+            <option value="OT">Other countries</option>
           </select>
         </Field>
         <Field label="Currency" hint="Used when the site doesn't state it (ALL, EUR, MKD)"><input name="currency" defaultValue={values.currency} className={input} /></Field>

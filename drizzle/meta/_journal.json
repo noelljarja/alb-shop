@@ -29,6 +29,13 @@
       "when": 1796916866885,
       "tag": "0003_stats",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1796920612140,
+      "tag": "0004_other_countries",
+      "breakpoints": true
     }
   ]
 }

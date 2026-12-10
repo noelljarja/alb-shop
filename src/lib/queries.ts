@@ -6,7 +6,7 @@ import { normalizeText } from "@/shared/normalize";
 
 const { products, shops, categories } = schema;
 
-export type Country = "AL" | "XK" | "MK" | "ME";
+export type Country = "AL" | "XK" | "MK" | "ME" | "OT";
 
 export interface ProductCard {
   id: number;
