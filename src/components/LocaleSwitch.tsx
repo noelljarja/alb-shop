@@ -10,7 +10,7 @@ export function LocaleSwitch({ label }: { label: string }) {
   const other = locale === "sq" ? "en" : "sq";
   const query = Object.fromEntries(search.entries());
   return (
-    <Link href={{ pathname, query }} locale={other} className="rounded-md border border-stone-200 px-2 py-1 text-xs font-medium hover:border-red-300 hover:text-red-700">
+    <Link href={{ pathname, query }} locale={other} className="rounded-md border border-stone-200 px-2 py-1 text-xs font-medium hover:border-secondary hover:text-secondary-deep">
       {label}
     </Link>
   );

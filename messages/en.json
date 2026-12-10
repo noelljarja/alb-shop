@@ -1,10 +1,16 @@
 {
   "site": {
-    "name": "Dyqane Shqip",
+    "name": "Ku ta blej?",
     "tagline": "Search products across all Albanian online shops",
     "description": "The search engine for online shops in Albania, Kosovo, North Macedonia and Montenegro. Find the product and buy directly from the shop."
   },
-  "nav": { "categories": "Categories", "shops": "Shops", "suggest": "Suggest a shop", "about": "About", "language": "Shqip" },
+  "nav": {
+    "categories": "Categories",
+    "shops": "Shops",
+    "suggest": "Suggest a shop",
+    "about": "About",
+    "language": "Shqip"
+  },
   "search": {
     "placeholder": "Search products, brands, shops…",
     "button": "Search",
@@ -62,9 +68,21 @@
     "lastUpdated": "Updated {date}",
     "notFound": "Shop not found."
   },
-  "shops": { "title": "All shops", "subtitle": "{count} online shops that deliver to Albania" },
-  "category": { "subcategories": "Subcategories", "other": "Other", "shopsInCategory": "Shops in this category" },
-  "countries": { "AL": "Albania", "XK": "Kosovo", "MK": "North Macedonia", "ME": "Montenegro" },
+  "shops": {
+    "title": "All shops",
+    "subtitle": "{count} online shops that deliver to Albania"
+  },
+  "category": {
+    "subcategories": "Subcategories",
+    "other": "Other",
+    "shopsInCategory": "Shops in this category"
+  },
+  "countries": {
+    "AL": "Albania",
+    "XK": "Kosovo",
+    "MK": "North Macedonia",
+    "ME": "Montenegro"
+  },
   "suggest": {
     "title": "Suggest a shop",
     "intro": "Know an Albanian online shop that's missing here? Tell us and we'll review it.",
@@ -78,11 +96,25 @@
   },
   "about": {
     "title": "About",
-    "body1": "Dyqane Shqip brings the products of Albanian online shops together in one place so they're easier to find. We don't sell anything: every product takes you straight to the shop where we found it.",
+    "body1": "Ku ta blej? brings the products of Albanian online shops together in one place so they're easier to find. We don't sell anything: every product takes you straight to the shop where we found it.",
     "body2": "The data (name, price, photo and link) is refreshed automatically every day. Prices in other currencies are also shown in Lek at an approximate rate.",
     "botTitle": "For shop owners",
-    "bot": "Our crawler (AlbShopBot) respects robots.txt and makes slow requests. If you'd like your shop removed or updated, contact us and we'll do it right away."
+    "bot": "Our crawler (AlbShopBot) respects robots.txt and makes slow requests. If you'd like your shop removed or updated, contact us and we'll do it right away.",
+    "privacyTitle": "Privacy",
+    "privacy": "We count visits, searches and clicks without cookies and without storing your IP address, only as daily totals. Google Analytics loads only if you accept it in the cookie banner."
   },
-  "footer": { "disclaimer": "Prices and availability may change. Always check at the shop." },
-  "notFound": { "title": "Page not found", "back": "Back to home" }
+  "footer": {
+    "disclaimer": "Prices and availability may change. Always check at the shop."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "back": "Back to home"
+  },
+  "consent": {
+    "title": "Cookies",
+    "body": "We use Google Analytics to understand how the site is used, only if you accept. The site works the same either way.",
+    "accept": "Accept",
+    "reject": "Decline",
+    "link": "Cookies"
+  }
 }

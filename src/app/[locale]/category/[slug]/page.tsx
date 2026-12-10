@@ -5,6 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { getCategoryBySlug } from "@/lib/queries";
 import { catName } from "@/lib/format";
 import { SearchView } from "@/components/SearchView";
+import { CategoryIcon } from "@/components/CategoryIcon";
 
 export const dynamic = "force-dynamic";
 
@@ -24,14 +25,19 @@ export default async function CategoryPage({ params, searchParams }: { params: P
     <div className="space-y-5">
       <div>
         {cat.parent && (
-          <Link href={`/category/${cat.parent.slug}`} className="text-sm text-stone-500 hover:text-red-700">← {catName(cat.parent, locale)}</Link>
+          <Link href={`/category/${cat.parent.slug}`} className="text-sm text-stone-500 hover:text-secondary-deep">← {catName(cat.parent, locale)}</Link>
         )}
-        <h1 className="text-2xl font-bold">{cat.icon} {catName(cat, locale)}</h1>
+        <h1 className="flex items-center gap-3 text-2xl font-bold">
+          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-canvas text-primary">
+            <CategoryIcon slug={cat.parent?.slug ?? cat.slug} className="h-6 w-6" />
+          </span>
+          {catName(cat, locale)}
+        </h1>
       </div>
       {cat.children.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {cat.children.map((c) => (
-            <Link key={c.id} href={`/category/${c.slug}`} className="rounded-full border border-stone-300 bg-white px-3 py-1 text-sm hover:border-red-400 hover:text-red-700">
+            <Link key={c.id} href={`/category/${c.slug}`} className="rounded-full border border-stone-300 bg-white px-3 py-1 text-sm hover:border-secondary hover:text-secondary-deep">
               {catName(c, locale)}
             </Link>
           ))}

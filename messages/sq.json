@@ -1,10 +1,16 @@
 {
   "site": {
-    "name": "Dyqane Shqip",
+    "name": "Ku ta blej?",
     "tagline": "Kërko produkte në të gjitha dyqanet online shqiptare",
     "description": "Motori i kërkimit për dyqanet online në Shqipëri, Kosovë, Maqedoni të Veriut dhe Mal të Zi. Gjej produktin dhe bli direkt te dyqani."
   },
-  "nav": { "categories": "Kategoritë", "shops": "Dyqanet", "suggest": "Sugjero një dyqan", "about": "Rreth nesh", "language": "English" },
+  "nav": {
+    "categories": "Kategoritë",
+    "shops": "Dyqanet",
+    "suggest": "Sugjero një dyqan",
+    "about": "Rreth nesh",
+    "language": "English"
+  },
   "search": {
     "placeholder": "Kërko produkte, marka, dyqane…",
     "button": "Kërko",
@@ -62,9 +68,21 @@
     "lastUpdated": "Përditësuar më {date}",
     "notFound": "Dyqani nuk u gjet."
   },
-  "shops": { "title": "Të gjitha dyqanet", "subtitle": "{count} dyqane online që dërgojnë në Shqipëri" },
-  "category": { "subcategories": "Nënkategoritë", "other": "Të tjera", "shopsInCategory": "Dyqanet në këtë kategori" },
-  "countries": { "AL": "Shqipëri", "XK": "Kosovë", "MK": "Maqedoni e Veriut", "ME": "Mal i Zi" },
+  "shops": {
+    "title": "Të gjitha dyqanet",
+    "subtitle": "{count} dyqane online që dërgojnë në Shqipëri"
+  },
+  "category": {
+    "subcategories": "Nënkategoritë",
+    "other": "Të tjera",
+    "shopsInCategory": "Dyqanet në këtë kategori"
+  },
+  "countries": {
+    "AL": "Shqipëri",
+    "XK": "Kosovë",
+    "MK": "Maqedoni e Veriut",
+    "ME": "Mal i Zi"
+  },
   "suggest": {
     "title": "Sugjero një dyqan",
     "intro": "Njeh një dyqan online shqiptar që mungon këtu? Na trego dhe do ta shqyrtojmë.",
@@ -78,11 +96,25 @@
   },
   "about": {
     "title": "Rreth nesh",
-    "body1": "Dyqane Shqip mbledh produktet e dyqaneve online shqiptare në një vend, që t'i gjesh më lehtë. Ne nuk shesim asgjë: çdo produkt të çon direkt te dyqani ku e gjetëm.",
+    "body1": "Ku ta blej? mbledh produktet e dyqaneve online shqiptare në një vend, që t'i gjesh më lehtë. Ne nuk shesim asgjë: çdo produkt të çon direkt te dyqani ku e gjetëm.",
     "body2": "Të dhënat (emri, çmimi, fotoja dhe lidhja) përditësohen automatikisht çdo ditë. Çmimet në valuta të tjera shfaqen edhe në lekë me kursin e përafërt.",
     "botTitle": "Për pronarët e dyqaneve",
-    "bot": "Roboti ynë (AlbShopBot) respekton robots.txt dhe bën kërkesa të ngadalta. Nëse dëshironi që dyqani juaj të hiqet ose të përditësohet, na kontaktoni dhe do ta bëjmë menjëherë."
+    "bot": "Roboti ynë (AlbShopBot) respekton robots.txt dhe bën kërkesa të ngadalta. Nëse dëshironi që dyqani juaj të hiqet ose të përditësohet, na kontaktoni dhe do ta bëjmë menjëherë.",
+    "privacyTitle": "Privatësia",
+    "privacy": "Numërojmë vizitat, kërkimet dhe klikimet pa cookies dhe pa ruajtur adresën tënde IP, vetëm si totale ditore. Google Analytics ngarkohet vetëm nëse e pranon te banneri i cookies."
   },
-  "footer": { "disclaimer": "Çmimet dhe disponueshmëria mund të ndryshojnë. Kontrolloni gjithmonë te dyqani." },
-  "notFound": { "title": "Faqja nuk u gjet", "back": "Kthehu në ballinë" }
+  "footer": {
+    "disclaimer": "Çmimet dhe disponueshmëria mund të ndryshojnë. Kontrolloni gjithmonë te dyqani."
+  },
+  "notFound": {
+    "title": "Faqja nuk u gjet",
+    "back": "Kthehu në ballinë"
+  },
+  "consent": {
+    "title": "Cookies",
+    "body": "Përdorim Google Analytics për të kuptuar si përdoret faqja, vetëm nëse pranon. Pa pranuar, faqja funksionon njësoj.",
+    "accept": "Prano",
+    "reject": "Refuzo",
+    "link": "Cookies"
+  }
 }

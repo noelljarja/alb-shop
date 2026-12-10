@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { eq, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
-import { checkCredentials, createSession, destroySession, requireAdmin } from "@/lib/auth";
+import { checkCredentials, createSession, destroySession, hashPassword, requireAdmin } from "@/lib/auth";
 import { createShop, deleteShopCascade, mapShopCategories, recategorizeAll, uniqueSlug } from "@/lib/shops";
 import { dispatchWorkflow } from "@/lib/github";
 import { invalidateCategorizer } from "@/lib/categories";
@@ -230,4 +230,43 @@ export async function runDiscoveryNow() {
   await requireAdmin();
   const r = await dispatchWorkflow("discover.yml");
   redirect(`/admin/candidates?msg=${r.ok ? "discovery-started" : "github-not-configured"}`);
+}
+
+// ---------- stats users ----------
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export async function addUser(form: FormData) {
+  await requireAdmin();
+  const name = str(form, "name").slice(0, 120);
+  const email = str(form, "email").toLowerCase();
+  const password = String(form.get("password") ?? "");
+  if (!name || !EMAIL.test(email)) redirect("/admin/users?msg=invalid-name-or-email");
+  if (password.length < 10) redirect("/admin/users?msg=password-needs-10-characters");
+  const [exists] = await db.select({ id: schema.users.id }).from(schema.users).where(eq(schema.users.email, email));
+  if (exists) redirect("/admin/users?msg=email-already-exists");
+  await db.insert(schema.users).values({ name, email, passwordHash: await hashPassword(password) });
+  redirect("/admin/users?msg=user-added");
+}
+
+export async function setUserActive(form: FormData) {
+  await requireAdmin();
+  const id = Number(form.get("id"));
+  await db.update(schema.users).set({ active: form.get("active") === "1" }).where(eq(schema.users.id, id));
+  revalidatePath("/admin/users");
+}
+
+export async function resetUserPassword(form: FormData) {
+  await requireAdmin();
+  const id = Number(form.get("id"));
+  const password = String(form.get("password") ?? "");
+  if (password.length < 10) redirect("/admin/users?msg=password-needs-10-characters");
+  await db.update(schema.users).set({ passwordHash: await hashPassword(password) }).where(eq(schema.users.id, id));
+  redirect("/admin/users?msg=password-changed");
+}
+
+export async function deleteUser(form: FormData) {
+  await requireAdmin();
+  await db.delete(schema.users).where(eq(schema.users.id, Number(form.get("id"))));
+  redirect("/admin/users?msg=user-deleted");
 }

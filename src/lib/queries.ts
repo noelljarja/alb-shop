@@ -1,5 +1,6 @@
 /** Read queries for the public site. */
 import { and, asc, desc, eq, inArray, isNull, sql, type SQL } from "drizzle-orm";
+import { unstable_cache } from "next/cache";
 import { db, schema } from "@/db";
 import { normalizeText } from "@/shared/normalize";
 
@@ -51,7 +52,33 @@ export interface CategoryWithCount {
   icon: string | null;
   parentId: number | null;
   count: number;
+  /** Clicks to shops in the last 30 days + 0.2 × category page views (subcategories add to the parent). */
+  popularity: number;
 }
+
+/**
+ * Popularity per category over the last 30 days, cached for 10 minutes so the home page
+ * stays cheap. Used to order categories and size the home page tiles.
+ */
+const getCategoryPopularity = unstable_cache(
+  async (): Promise<[number, number][]> => {
+    const [clicks] = (await db.execute(sql`
+      SELECT p.category_id AS id, SUM(c.count) AS n FROM product_clicks c JOIN products p ON p.id = c.product_id
+      WHERE c.day >= CURDATE() - INTERVAL 29 DAY AND p.category_id IS NOT NULL GROUP BY p.category_id`)) as unknown as [{ id: number; n: string }[]];
+    const [views] = (await db.execute(sql`
+      SELECT c.id, SUM(v.views) AS n FROM page_views v JOIN categories c ON c.slug = v.\`key\`
+      WHERE v.kind = 'category' AND v.day >= CURDATE() - INTERVAL 29 DAY GROUP BY c.id`)) as unknown as [{ id: number; n: string }[]];
+    const score = new Map<number, number>();
+    for (const r of clicks) score.set(Number(r.id), (score.get(Number(r.id)) ?? 0) + Number(r.n));
+    for (const r of views) score.set(Number(r.id), (score.get(Number(r.id)) ?? 0) + 0.2 * Number(r.n));
+    return [...score];
+  },
+  ["category-popularity-v1"],
+  { revalidate: 600 },
+);
+
+/** Most popular first; product count breaks ties (and decides the order before there are any clicks). */
+export const byPopularity = (a: CategoryWithCount, b: CategoryWithCount) => b.popularity - a.popularity || b.count - a.count;
 
 /** All categories with live product counts (a subcategory's count also adds to its parent). */
 export async function getCategoryTree(): Promise<{ top: (CategoryWithCount & { children: CategoryWithCount[] })[]; byId: Map<number, CategoryWithCount> }> {
@@ -63,14 +90,23 @@ export async function getCategoryTree(): Promise<{ top: (CategoryWithCount & { c
     .where(and(eq(products.active, true), eq(shops.status, "active")))
     .groupBy(products.categoryId);
   const countMap = new Map(counts.map((c) => [c.categoryId, Number(c.n)]));
+  const popularity = new Map(await getCategoryPopularity().catch(() => [] as [number, number][]));
   const byId = new Map<number, CategoryWithCount>();
   for (const r of rows) {
-    byId.set(r.id, { id: r.id, slug: r.slug, nameSq: r.nameSq, nameEn: r.nameEn, icon: r.icon, parentId: r.parentId, count: countMap.get(r.id) ?? 0 });
+    byId.set(r.id, { id: r.id, slug: r.slug, nameSq: r.nameSq, nameEn: r.nameEn, icon: r.icon, parentId: r.parentId, count: countMap.get(r.id) ?? 0, popularity: popularity.get(r.id) ?? 0 });
   }
-  for (const c of byId.values()) if (c.parentId && byId.has(c.parentId)) byId.get(c.parentId)!.count += c.count;
+  for (const c of byId.values()) {
+    const parent = c.parentId ? byId.get(c.parentId) : undefined;
+    if (parent) {
+      parent.count += c.count;
+      parent.popularity += c.popularity;
+    }
+  }
+  // Most popular first, at both levels.
   const top = [...byId.values()]
     .filter((c) => c.parentId == null)
-    .map((t) => ({ ...t, children: [...byId.values()].filter((c) => c.parentId === t.id) }));
+    .map((t) => ({ ...t, children: [...byId.values()].filter((c) => c.parentId === t.id).sort(byPopularity) }))
+    .sort(byPopularity);
   return { top, byId };
 }
 

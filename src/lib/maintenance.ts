@@ -91,7 +91,12 @@ export async function refreshPricesInAll(): Promise<number> {
 /** Delete old history: sync runs (60 days), click rows (13 months), products gone for 90 days. */
 export async function pruneOldData(): Promise<{ runs: number; clicks: number; products: number }> {
   const runs = affected((await db.execute(sql`DELETE FROM sync_runs WHERE started_at < NOW() - INTERVAL 60 DAY`)) as Exec);
-  const clicks = affected((await db.execute(sql`DELETE FROM product_clicks WHERE day < CURDATE() - INTERVAL 13 MONTH`)) as Exec);
+  let clicks = affected((await db.execute(sql`DELETE FROM product_clicks WHERE day < CURDATE() - INTERVAL 13 MONTH`)) as Exec);
+  // Statistics: unique-visitor hashes are only needed briefly; aggregates are kept like clicks.
+  await db.execute(sql`DELETE FROM daily_visitors WHERE day < CURDATE() - INTERVAL 60 DAY`);
+  for (const table of ["page_views", "search_queries", "click_sources"]) {
+    clicks += affected((await db.execute(sql`DELETE FROM ${sql.raw(table)} WHERE day < CURDATE() - INTERVAL 13 MONTH`)) as Exec);
+  }
   const products = affected(
     (await db.execute(sql`DELETE FROM products WHERE active = 0 AND last_seen_at < NOW() - INTERVAL 90 DAY LIMIT 20000`)) as Exec,
   );

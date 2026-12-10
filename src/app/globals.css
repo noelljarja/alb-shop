@@ -1,1 +1,11 @@
 @import "tailwindcss";
+
+/* Brand palette. The logo keeps its own fixed colors (see Header.tsx). */
+@theme {
+  --color-canvas: #ecf1f6; /* page background */
+  --color-primary: #4164fe; /* blue: main buttons, active filters, sale badges, hero */
+  --color-primary-deep: #2b4be6; /* hover on primary */
+  --color-secondary: #fe6337; /* orange: links, focus, secondary actions */
+  --color-secondary-deep: #e54e24; /* link text and hover: 6.4:1 on white */
+  --color-ink: #161414; /* text */
+}

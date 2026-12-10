@@ -34,7 +34,7 @@ export default async function ShopPage({ params, searchParams }: { params: Promi
           </p>
           {description && <p className="mt-1 max-w-3xl text-sm text-stone-600">{description}</p>}
         </div>
-        <a href={`${shop.url}?utm_source=dyqaneshqip&utm_medium=referral`} target="_blank" rel="noopener" className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700">
+        <a href={`${shop.url}?utm_source=kutablej&utm_medium=referral`} target="_blank" rel="noopener" className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-deep">
           {t("shop.visit")} ↗
         </a>
       </div>

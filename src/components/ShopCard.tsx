@@ -14,12 +14,12 @@ export function ShopCard({ shop, categories }: { shop: ShopOverview; categories:
         <ShopLogo src={shop.logoUrl} name={shop.name} size={40} />
         <div className="min-w-0 flex-1">
           <h3 className="flex items-center gap-2 font-semibold">
-            <Link href={`/shop/${shop.slug}`} className="truncate hover:text-red-700">{shop.name}</Link>
+            <Link href={`/shop/${shop.slug}`} className="truncate hover:text-secondary-deep">{shop.name}</Link>
             <CountryBadge country={shop.country} label={t(`countries.${shop.country}`)} />
           </h3>
           <p className="text-xs text-stone-500">{t("shop.products", { count: shop.productCount })}</p>
         </div>
-        <Link href={`/shop/${shop.slug}`} className="shrink-0 text-sm font-medium text-red-700 hover:underline">→</Link>
+        <Link href={`/shop/${shop.slug}`} className="shrink-0 text-sm font-medium text-secondary-deep hover:underline">→</Link>
       </div>
       {shop.topCategories.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-1.5">
@@ -27,7 +27,7 @@ export function ShopCard({ shop, categories }: { shop: ShopOverview; categories:
             const cat = categories.get(c.id);
             if (!cat) return null;
             return (
-              <Link key={c.id} href={`/shop/${shop.slug}?category=${cat.slug}`} className="rounded-full bg-stone-100 px-2.5 py-0.5 text-xs text-stone-700 hover:bg-red-50 hover:text-red-700">
+              <Link key={c.id} href={`/shop/${shop.slug}?category=${cat.slug}`} className="rounded-full bg-stone-100 px-2.5 py-0.5 text-xs text-stone-700 hover:bg-secondary/10 hover:text-secondary-deep">
                 {catName(cat, locale)}
               </Link>
             );
@@ -37,7 +37,7 @@ export function ShopCard({ shop, categories }: { shop: ShopOverview; categories:
       {shop.highlights.length > 0 && (
         <div className="mt-3 grid grid-cols-2 gap-2">
           {shop.highlights.slice(0, 4).map((p) => (
-            <ProductCard key={p.id} p={p} showShop={false} />
+            <ProductCard key={p.id} p={p} showShop={false} from={{ src: "home" }} />
           ))}
         </div>
       )}

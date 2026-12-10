@@ -23,7 +23,7 @@ export function SuggestForm() {
         <textarea name="note" rows={3} className="w-full rounded-lg border border-stone-300 px-3 py-2" />
       </label>
       <input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
-      <button disabled={pending} className="rounded-lg bg-red-600 px-4 py-2 font-medium text-white hover:bg-red-700 disabled:opacity-60">
+      <button disabled={pending} className="rounded-lg bg-primary px-4 py-2 font-medium text-white hover:bg-primary-deep disabled:opacity-60">
         {t("submit")}
       </button>
     </form>

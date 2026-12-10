@@ -22,6 +22,13 @@
       "when": 1796898661696,
       "tag": "0002_shop_detected_at",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1796916866885,
+      "tag": "0003_stats",
+      "breakpoints": true
     }
   ]
 }

@@ -1,4 +1,4 @@
-# Deploying Dyqane Shqip
+# Deploying Ku ta blej?
 
 The project runs in three places:
 
@@ -123,6 +123,14 @@ Repository → **Settings → Secrets and variables → Actions → New reposito
 | `WORKER_TOKEN` | the same value as on Hostinger |
 | `BRAVE_SEARCH_KEY` | optional: a [Brave Search API](https://brave.com/search/api/) key; discovery then also searches the web (a few queries a day, within the free tier) |
 
+Turn the scheduled workflows back on. Sync, Discover and Keep-alive were turned off after the first push,
+so they wouldn't fail before the site and secrets existed. Either run this
+(with the [GitHub CLI](https://cli.github.com/), signed in), or click **Enable workflow** on each one under **Actions**:
+
+```powershell
+foreach ($wf in "sync.yml","discover.yml","keepalive.yml") { gh workflow enable $wf --repo noelljarja/alb-shop }
+```
+
 Then **Actions → Sync shops → Run workflow** to start the first sync by hand. The first full pass over all
 shops takes a few runs; each run stops after about 100 minutes and the next one continues where it stopped.
 
@@ -142,6 +150,26 @@ With it, the button starts the workflow immediately.
 1. GitHub → **Settings → Developer settings → Fine-grained personal access tokens → Generate new token**.
 2. Repository access: **only this repository**. Permissions: **Actions: Read and write**.
 3. On Hostinger set `GITHUB_TOKEN` to the token and `GITHUB_REPO` to `owner/repo`, then redeploy.
+
+## 8. Statistics and Google Analytics
+
+The site counts visits, searches and clicks itself, without cookies. To let people see them:
+
+1. Sign in to `/admin` → **Stats users** → add a name, email and password (at least 10 characters).
+2. Send them the address `https://your-domain.al/stats/login` and their password.
+   You can open `/stats` yourself while signed in as admin.
+3. Deactivate a user in the same page to remove their access immediately.
+
+Visits from anyone signed in to admin or `/stats` are not counted, so test from a private window.
+
+**Optional: Google Analytics 4.**
+
+1. [analytics.google.com](https://analytics.google.com) → **Admin → Create → Property** → add a **Web** data stream for your domain.
+2. Copy the stream's **Measurement ID** (`G-XXXXXXXXXX`).
+3. On Hostinger set `NEXT_PUBLIC_GA_ID` to it, then **rebuild** the app (values starting with `NEXT_PUBLIC_` are built into the pages).
+
+Visitors then see a cookie banner. Google Analytics loads only after they press **Prano** (Accept); the footer's
+**Cookies** link lets them change their choice.
 
 ## Updating
 

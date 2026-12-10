@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 132" role="img" aria-labelledby="t">
+  <title id="t">Ku ta blej?</title>
+  <g transform="translate(12.8 8)" fill="#161414"><rect x="0.0" width="6.4" height="76"/><rect x="9.6" width="3.2" height="76"/><rect x="16.0" width="9.6" height="76"/><rect x="32.0" width="3.2" height="76"/><rect x="38.4" width="6.4" height="76"/><rect x="54.4" width="3.2" height="76"/><rect x="60.8" width="3.2" height="76"/><rect x="70.4" width="9.6" height="76"/><rect x="83.2" width="3.2" height="76"/><rect x="89.6" width="6.4" height="76"/><rect x="102.4" width="3.2" height="76"/><rect x="115.2" width="3.2" height="76"/><rect x="121.6" width="6.4" height="76"/><rect x="131.2" width="3.2" height="76"/><rect x="140.8" width="9.6" height="76"/><rect x="153.6" width="3.2" height="76"/><rect x="160.0" width="6.4" height="76"/><rect x="169.6" width="3.2" height="76"/><rect x="179.2" width="3.2" height="76"/><rect x="185.6" width="9.6" height="76"/><rect x="201.6" width="3.2" height="76"/><rect x="208.0" width="6.4" height="76"/></g>
+  <text x="120" y="120" text-anchor="middle" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="30" font-weight="800" letter-spacing="1" fill="#161414">Ku ta blej<tspan fill="#FE6337">?</tspan></text>
+  <!-- Scanner line -->
+  <rect x="4" y="39" width="232" height="14" rx="7" fill="#FE6337" fill-opacity=".25" />
+  <rect x="4" y="44" width="232" height="4" rx="2" fill="#FE6337" />
+</svg>

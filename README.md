@@ -1,4 +1,4 @@
-# Dyqane Shqip
+# Ku ta blej?
 
 A search engine and directory for Albanian-language online shops (Albania, Kosovo, North Macedonia,
 Montenegro). Products are collected automatically from each shop. Visitors search and browse them here,

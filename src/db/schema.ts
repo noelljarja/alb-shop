@@ -216,6 +216,75 @@ export const productClicks = mysqlTable(
   (t) => [primaryKey({ columns: [t.productId, t.day] }), index("product_clicks_shop_day_idx").on(t.shopId, t.day)],
 );
 
+// ---------- statistics ----------
+
+/** People who may open the /stats area. Created by the admin; no self sign-up. */
+export const users = mysqlTable("users", {
+  id: int("id").autoincrement().primaryKey(),
+  email: varchar("email", { length: 190 }).notNull().unique(),
+  name: varchar("name", { length: 120 }).notNull(),
+  passwordHash: varchar("password_hash", { length: 100 }).notNull(),
+  active: boolean("active").notNull().default(true),
+  createdAt: datetime("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  lastLoginAt: datetime("last_login_at"),
+});
+
+/** One row per anonymous visitor per day (daily-rotating hash, no IP or cookie stored). */
+export const dailyVisitors = mysqlTable(
+  "daily_visitors",
+  {
+    day: date("day", { mode: "string" }).notNull(),
+    visitorHash: varchar("visitor_hash", { length: 64 }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.day, t.visitorHash] })],
+);
+
+export const PAGE_KINDS = ["home", "category", "shop", "search", "other"] as const;
+export type PageKind = (typeof PAGE_KINDS)[number];
+
+export const pageViews = mysqlTable(
+  "page_views",
+  {
+    day: date("day", { mode: "string" }).notNull(),
+    kind: mysqlEnum("kind", PAGE_KINDS).notNull(),
+    key: varchar("key", { length: 120 }).notNull().default(""),
+    views: int("views").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.day, t.kind, t.key] }), index("page_views_kind_key_idx").on(t.kind, t.key, t.day)],
+);
+
+export const searchQueries = mysqlTable(
+  "search_queries",
+  {
+    day: date("day", { mode: "string" }).notNull(),
+    query: varchar("query", { length: 100 }).notNull(),
+    searches: int("searches").notNull().default(0),
+    zeroResults: int("zero_results").notNull().default(0),
+    clicks: int("clicks").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.day, t.query] })],
+);
+
+export const CLICK_SOURCES = ["search", "category", "shop", "home", "other"] as const;
+export type ClickSource = (typeof CLICK_SOURCES)[number];
+
+/** Outbound clicks by where they came from; links "searched X" to "clicked at shop Y". */
+export const clickSources = mysqlTable(
+  "click_sources",
+  {
+    day: date("day", { mode: "string" }).notNull(),
+    shopId: int("shop_id").notNull(),
+    categoryId: int("category_id").notNull().default(0),
+    source: mysqlEnum("source", CLICK_SOURCES).notNull(),
+    query: varchar("query", { length: 100 }).notNull().default(""),
+    count: int("count").notNull().default(0),
+  },
+  (t) => [
+    primaryKey({ columns: [t.day, t.shopId, t.categoryId, t.source, t.query] }),
+    index("click_sources_query_idx").on(t.query, t.day),
+  ],
+);
+
 export type Shop = typeof shops.$inferSelect;
 export type Category = typeof categories.$inferSelect;
 export type Product = typeof products.$inferSelect;

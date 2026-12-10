@@ -6,7 +6,7 @@ export default function NotFound() {
   return (
     <div className="py-20 text-center">
       <h1 className="text-2xl font-bold">{t("title")}</h1>
-      <Link href="/" className="mt-4 inline-block text-red-700 hover:underline">{t("back")}</Link>
+      <Link href="/" className="mt-4 inline-block text-secondary-deep hover:underline">{t("back")}</Link>
     </div>
   );
 }

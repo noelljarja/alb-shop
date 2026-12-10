@@ -92,3 +92,9 @@ export function domainOf(url: string): string {
     return url.replace(/^https?:\/\//, "").replace(/^www\./, "").split("/")[0].toLowerCase();
   }
 }
+
+/** Normalize a search query for statistics: same folding as product names, max 100 chars. */
+export function normalizeQuery(input: string | null | undefined): string {
+  if (!input) return "";
+  return normalizeText(input).replace(/\s+/g, " ").slice(0, 100).trim();
+}

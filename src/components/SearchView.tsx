@@ -4,6 +4,8 @@ import { getCategoryTree, searchProducts, type Country, type SearchParams } from
 import { catName, formatNumber, qs } from "@/lib/format";
 import { ProductGrid } from "./ProductCard";
 import { AutoSubmitSelect } from "./AutoSubmit";
+import { TrackPage } from "./TrackPage";
+import { CategoryIcon } from "./CategoryIcon";
 
 type Raw = Record<string, string | string[] | undefined>;
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
@@ -54,6 +56,11 @@ export async function SearchView({ raw, path, fixed = {} }: { raw: Raw; path: st
   };
   const href = (over: Record<string, string | number | boolean | undefined>) => action + qs({ ...current, ...over, page: over.page });
 
+  // Statistics: which kind of page this is, and where product clicks come from.
+  const pageKind = fixed.category ? "category" : fixed.shop ? "shop" : "search";
+  const pageKey = fixed.category ?? fixed.shop ?? "";
+  const from = { src: pageKind, q: params.q } as const;
+
   // Roll category facet counts up to top-level categories.
   const topCounts = new Map<number, number>();
   for (const f of result.facets.categories) {
@@ -67,10 +74,14 @@ export async function SearchView({ raw, path, fixed = {} }: { raw: Raw; path: st
     ? result.facets.categories
         .map((f) => ({ ...f, c: tree.byId.get(f.id) }))
         .filter((f) => f.c && f.c.parentId === (selectedCat.parentId ?? selectedCat.id))
+        .sort((a, b) => b.c!.popularity - a.c!.popularity || b.count - a.count)
     : [];
 
   return (
     <div className="flex flex-col gap-6 lg:flex-row">
+      {(result.page ?? 1) === 1 && (
+        <TrackPage kind={pageKind} pageKey={pageKey} q={pageKind === "search" ? params.q : undefined} results={result.total} />
+      )}
       <aside className="w-full shrink-0 lg:w-64">
         <form action={action} method="get" className="space-y-5 rounded-xl border border-stone-200 bg-white p-4 text-sm">
           {params.q && <input type="hidden" name="q" value={params.q} />}
@@ -84,27 +95,27 @@ export async function SearchView({ raw, path, fixed = {} }: { raw: Raw; path: st
               <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-stone-500">{t("search.category")}</h3>
               <ul className="space-y-0.5">
                 <li>
-                  <a href={href({ category: undefined })} className={`block rounded px-2 py-1 hover:bg-stone-100 ${!params.category ? "font-semibold text-red-700" : ""}`}>
+                  <a href={href({ category: undefined })} className={`block rounded px-2 py-1 hover:bg-stone-100 ${!params.category ? "font-semibold text-secondary-deep" : ""}`}>
                     {t("search.allCategories")}
                   </a>
                 </li>
                 {tree.top
+                  // tree.top is already ordered by popularity (most clicked first).
                   .filter((c) => topCounts.get(c.id))
-                  .sort((a, b) => (topCounts.get(b.id) ?? 0) - (topCounts.get(a.id) ?? 0))
                   .map((c) => (
                     <li key={c.id}>
                       <a
                         href={href({ category: c.slug })}
-                        className={`flex justify-between rounded px-2 py-1 hover:bg-stone-100 ${params.category === c.slug ? "font-semibold text-red-700" : ""}`}
+                        className={`flex justify-between rounded px-2 py-1 hover:bg-stone-100 ${params.category === c.slug ? "font-semibold text-secondary-deep" : ""}`}
                       >
-                        <span>{c.icon} {catName(c, locale)}</span>
+                        <span className="flex items-center gap-2"><CategoryIcon slug={c.slug} className="h-4 w-4 shrink-0 text-primary" />{catName(c, locale)}</span>
                         <span className="text-stone-400">{formatNumber(topCounts.get(c.id)!, locale)}</span>
                       </a>
                       {selectedCat && (selectedCat.id === c.id || selectedCat.parentId === c.id) && subFacets.length > 0 && (
                         <ul className="ml-4 border-l border-stone-200 pl-2">
                           {subFacets.map((f) => (
                             <li key={f.id}>
-                              <a href={href({ category: f.c!.slug })} className={`flex justify-between rounded px-2 py-0.5 hover:bg-stone-100 ${params.category === f.c!.slug ? "font-semibold text-red-700" : ""}`}>
+                              <a href={href({ category: f.c!.slug })} className={`flex justify-between rounded px-2 py-0.5 hover:bg-stone-100 ${params.category === f.c!.slug ? "font-semibold text-secondary-deep" : ""}`}>
                                 <span>{catName(f.c!, locale)}</span>
                                 <span className="text-stone-400">{formatNumber(f.count, locale)}</span>
                               </a>
@@ -123,13 +134,13 @@ export async function SearchView({ raw, path, fixed = {} }: { raw: Raw; path: st
               <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-stone-500">{t("search.shop")}</h3>
               <ul className="max-h-64 space-y-0.5 overflow-y-auto">
                 <li>
-                  <a href={href({ shop: undefined })} className={`block rounded px-2 py-1 hover:bg-stone-100 ${!params.shop ? "font-semibold text-red-700" : ""}`}>
+                  <a href={href({ shop: undefined })} className={`block rounded px-2 py-1 hover:bg-stone-100 ${!params.shop ? "font-semibold text-secondary-deep" : ""}`}>
                     {t("search.allShops")}
                   </a>
                 </li>
                 {result.facets.shops.map((s) => (
                   <li key={s.id}>
-                    <a href={href({ shop: s.slug })} className={`flex justify-between gap-2 rounded px-2 py-1 hover:bg-stone-100 ${params.shop === s.slug ? "font-semibold text-red-700" : ""}`}>
+                    <a href={href({ shop: s.slug })} className={`flex justify-between gap-2 rounded px-2 py-1 hover:bg-stone-100 ${params.shop === s.slug ? "font-semibold text-secondary-deep" : ""}`}>
                       <span className="truncate">{s.name}</span>
                       <span className="text-stone-400">{formatNumber(s.count, locale)}</span>
                     </a>
@@ -158,15 +169,15 @@ export async function SearchView({ raw, path, fixed = {} }: { raw: Raw; path: st
           </div>
 
           <label className="flex items-center gap-2">
-            <input type="checkbox" name="stock" value="1" defaultChecked={params.inStock} className="accent-red-600" /> {t("search.inStock")}
+            <input type="checkbox" name="stock" value="1" defaultChecked={params.inStock} className="accent-primary" /> {t("search.inStock")}
           </label>
           <label className="flex items-center gap-2">
-            <input type="checkbox" name="sale" value="1" defaultChecked={params.onSale} className="accent-red-600" /> {t("search.onSale")}
+            <input type="checkbox" name="sale" value="1" defaultChecked={params.onSale} className="accent-primary" /> {t("search.onSale")}
           </label>
 
           <div className="flex items-center gap-3">
-            <button type="submit" className="rounded-md bg-stone-900 px-3 py-1.5 font-medium text-white hover:bg-stone-700">{t("search.apply")}</button>
-            <a href={action + qs({ q: params.q })} className="text-stone-500 hover:text-red-700">{t("search.clear")}</a>
+            <button type="submit" className="rounded-md bg-primary px-3 py-1.5 font-medium text-white hover:bg-primary-deep">{t("search.apply")}</button>
+            <a href={action + qs({ q: params.q })} className="text-stone-500 hover:text-secondary-deep">{t("search.clear")}</a>
           </div>
         </form>
       </aside>
@@ -194,7 +205,7 @@ export async function SearchView({ raw, path, fixed = {} }: { raw: Raw; path: st
         </div>
 
         {result.items.length ? (
-          <ProductGrid items={result.items} showShop={!fixed.shop} />
+          <ProductGrid items={result.items} showShop={!fixed.shop} from={from} />
         ) : (
           <div className="rounded-xl border border-dashed border-stone-300 bg-white p-10 text-center">
             <p className="font-medium text-stone-700">{t("search.noResults")}</p>
@@ -204,9 +215,9 @@ export async function SearchView({ raw, path, fixed = {} }: { raw: Raw; path: st
 
         {pages > 1 && (
           <nav className="mt-8 flex items-center justify-center gap-4 text-sm">
-            {result.page > 1 ? <a href={href({ page: result.page - 1 })} className="rounded-md border border-stone-300 bg-white px-3 py-1.5 hover:border-red-400">{t("search.prev")}</a> : <span />}
+            {result.page > 1 ? <a href={href({ page: result.page - 1 })} className="rounded-md border border-stone-300 bg-white px-3 py-1.5 hover:border-secondary">{t("search.prev")}</a> : <span />}
             <span className="text-stone-500">{t("search.page", { page: result.page, pages })}</span>
-            {result.page < pages ? <a href={href({ page: result.page + 1 })} className="rounded-md border border-stone-300 bg-white px-3 py-1.5 hover:border-red-400">{t("search.next")}</a> : <span />}
+            {result.page < pages ? <a href={href({ page: result.page + 1 })} className="rounded-md border border-stone-300 bg-white px-3 py-1.5 hover:border-secondary">{t("search.next")}</a> : <span />}
           </nav>
         )}
       </section>

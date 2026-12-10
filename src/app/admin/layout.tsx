@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import "../globals.css";
 
-export const metadata: Metadata = { title: "Admin · Dyqane Shqip", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Admin · Ku ta blej?", robots: { index: false, follow: false } };
 
 export default function AdminRootLayout({ children }: { children: React.ReactNode }) {
   return (

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="t">
+  <title id="t">Ku ta blej?</title>
+  <rect width="128" height="128" rx="28" fill="#ECF1F6" />
+  <!-- Simplified barcode: fewer, thicker bars so it stays crisp at favicon size -->
+  <g fill="#161414">
+    <rect x="26" y="30" width="10" height="68" />
+    <rect x="42" y="30" width="5" height="68" />
+    <rect x="53" y="30" width="14" height="68" />
+    <rect x="73" y="30" width="5" height="68" />
+    <rect x="84" y="30" width="5" height="68" />
+  </g>
+  <rect x="95" y="30" width="8" height="68" fill="#FE6337" />
+  <!-- Scanner line -->
+  <rect x="18" y="58" width="93" height="12" rx="6" fill="#FE6337" fill-opacity=".25" />
+  <rect x="18" y="62" width="93" height="4" rx="2" fill="#FE6337" />
+</svg>

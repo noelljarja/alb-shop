@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { TrackPage } from "@/components/TrackPage";
 import { getLocale, getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { getCategoryTree, getShopOverview, type Country } from "@/lib/queries";
@@ -23,14 +24,15 @@ export default async function ShopsPage({ params, searchParams }: { params: Prom
   const [tree, shops] = await Promise.all([getCategoryTree(), getShopOverview({ country, category: sp.category, highlights: 4 })]);
   return (
     <div className="space-y-5">
+      <TrackPage kind="other" pageKey="shops" />
       <div>
         <h1 className="text-2xl font-bold">{t("shops.title")}</h1>
         <p className="text-sm text-stone-500">{t("shops.subtitle", { count: shops.length })}</p>
       </div>
       <div className="flex flex-wrap gap-2 text-sm">
-        <Link href="/shops" className={`rounded-full border px-3 py-1 ${!country ? "border-red-600 bg-red-600 text-white" : "border-stone-300 bg-white"}`}>{t("home.all")}</Link>
+        <Link href="/shops" className={`rounded-full border px-3 py-1 ${!country ? "border-primary bg-primary text-white" : "border-stone-300 bg-white"}`}>{t("home.all")}</Link>
         {COUNTRIES.map((c) => (
-          <Link key={c} href={`/shops${qs({ country: c })}`} className={`rounded-full border px-3 py-1 ${country === c ? "border-red-600 bg-red-600 text-white" : "border-stone-300 bg-white hover:border-red-400"}`}>
+          <Link key={c} href={`/shops${qs({ country: c })}`} className={`rounded-full border px-3 py-1 ${country === c ? "border-primary bg-primary text-white" : "border-stone-300 bg-white hover:border-secondary"}`}>
             {t(`countries.${c}`)}
           </Link>
         ))}
