@@ -189,6 +189,16 @@ export async function mapCategories(form: FormData) {
   revalidatePath("/admin/categories");
 }
 
+/** Forget the AI review's answers: mappings go back to the keyword rules and may be reviewed again. */
+export async function resetAiCategories() {
+  await requireAdmin();
+  await db.update(schema.shopCategories).set({ mappingSource: "auto", aiCheckedAt: null, mixed: false }).where(eq(schema.shopCategories.mappingSource, "ai"));
+  await db.update(schema.shopCategories).set({ aiCheckedAt: null }).where(sql`${schema.shopCategories.aiCheckedAt} IS NOT NULL`);
+  await db.update(schema.products).set({ aiCategoryId: null }).where(sql`${schema.products.aiCategoryId} IS NOT NULL`);
+  const r = await recategorizeAll();
+  redirect(`/admin/categories?msg=remapped-${r.remapped}`);
+}
+
 export async function rerunCategorizer() {
   await requireAdmin();
   const r = await recategorizeAll();

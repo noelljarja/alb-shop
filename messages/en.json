@@ -33,6 +33,7 @@
     "apply": "Apply",
     "clear": "Clear filters",
     "sort": "Sort",
+    "perPage": "Show",
     "sortRelevance": "Most relevant",
     "sortNewest": "Newest",
     "sortPriceAsc": "Price: low to high",
@@ -58,7 +59,8 @@
     "viewAllShops": "View all shops",
     "filterCountry": "Country",
     "filterCategory": "Category",
-    "all": "All"
+    "all": "All",
+    "loading": "Loading…"
   },
   "shop": {
     "products": "{count, plural, one {# product} other {# products}}",

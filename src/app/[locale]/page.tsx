@@ -7,7 +7,8 @@ import {
   getSiteStats,
   type Country,
 } from "@/lib/queries";
-import { catName, formatNumber, qs } from "@/lib/format";
+import { catName, formatNumber } from "@/lib/format";
+import { HomeShopFilters } from "@/components/HomeShopFilters";
 import { tileClasses, tileSize } from "@/lib/masonry";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { SearchBox } from "@/components/SearchBox";
@@ -53,7 +54,7 @@ export default async function Home({
               shops: stats.shops,
             })}
           </p>
-          <div className="mt-6 max-w-2xl text-ink">
+          <div id="home-search" className="mt-6 max-w-2xl text-ink">
             <SearchBox />
           </div>
         </div>
@@ -103,51 +104,24 @@ export default async function Home({
             {t("home.viewAllShops")} →
           </Link>
         </div>
-        <div className="mb-4 flex flex-wrap gap-2 text-sm">
-          <span className="self-center text-stone-500">
-            {t("home.filterCountry")}:
-          </span>
-          <Link
-            href={`/${qs({ category })}`}
-            className={`rounded-full border px-3 py-1 ${!country ? "border-primary bg-primary text-white" : "border-stone-300 bg-white hover:border-secondary"}`}
-          >
-            {t("home.all")}
-          </Link>
-          {COUNTRIES.map((c) => (
-            <Link
-              key={c}
-              href={`/${qs({ country: c, category })}`}
-              className={`rounded-full border px-3 py-1 ${country === c ? "border-primary bg-primary text-white" : "border-stone-300 bg-white hover:border-secondary"}`}
-            >
-              {t(`countries.${c}`)}
-            </Link>
-          ))}
-        </div>
-        <div className="mb-6 flex flex-wrap gap-2 text-sm">
-          <span className="self-center text-stone-500">
-            {t("home.filterCategory")}:
-          </span>
-          <Link
-            href={`/${qs({ country })}`}
-            className={`rounded-full border px-3 py-1 ${!category ? "border-secondary bg-secondary text-white" : "border-stone-300 bg-white hover:border-secondary"}`}
-          >
-            {t("home.all")}
-          </Link>
-          {topCats.map((c) => (
-            <Link
-              key={c.id}
-              href={`/${qs({ country, category: c.slug })}`}
-              className={`rounded-full border px-3 py-1 ${category === c.slug ? "border-secondary bg-secondary text-white" : "border-stone-300 bg-white hover:border-secondary"}`}
-            >
-              {catName(c, loc)}
-            </Link>
-          ))}
-        </div>
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {shops.map((s) => (
-            <ShopCard key={s.id} shop={s} categories={tree.byId} />
-          ))}
-        </div>
+        <HomeShopFilters
+          country={country}
+          category={category}
+          countries={COUNTRIES.map((c) => ({ value: c, label: t(`countries.${c}`) }))}
+          categories={topCats.map((c) => ({ value: c.slug, label: catName(c, loc) }))}
+          labels={{
+            country: t("home.filterCountry"),
+            category: t("home.filterCategory"),
+            all: t("home.all"),
+            loading: t("home.loading"),
+          }}
+        >
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {shops.map((s) => (
+              <ShopCard key={s.id} shop={s} categories={tree.byId} />
+            ))}
+          </div>
+        </HomeShopFilters>
       </section>
     </div>
   );

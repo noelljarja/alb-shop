@@ -93,3 +93,13 @@ export type ProductsRequest = z.input<typeof productsRequest>;
 export type FinishRequest = z.input<typeof finishRequest>;
 export type ShopInfoRequest = z.input<typeof shopInfoRequest>;
 export type CandidateInput = z.input<typeof candidateSchema>;
+
+/** Answers of the AI category review (worker/categorize.ts → /api/worker/category-review). */
+export const categoryReviewRequest = z.object({
+  categories: z
+    .array(z.object({ id: z.number().int(), categoryId: z.number().int().nullable(), mixed: z.boolean() }))
+    .max(200)
+    .default([]),
+  products: z.array(z.object({ id: z.number().int(), categoryId: z.number().int().nullable() })).max(1000).default([]),
+});
+export type CategoryReviewRequest = z.input<typeof categoryReviewRequest>;

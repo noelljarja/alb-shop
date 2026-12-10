@@ -101,8 +101,15 @@ export const shopCategories = mysqlTable(
     path: varchar("path", { length: 1000 }),
     url: varchar("url", { length: 1000 }),
     mappedCategoryId: int("mapped_category_id"),
-    mappingSource: mysqlEnum("mapping_source", ["auto", "admin"]),
+    /** auto = keyword rules, ai = AI review (worker/categorize.ts), admin = set by hand. admin > ai > auto. */
+    mappingSource: mysqlEnum("mapping_source", ["auto", "ai", "admin"]),
     productCount: int("product_count").notNull().default(0),
+    /** Products whose name points to another department (see resolveProductCategory). */
+    conflicts: int("conflicts").notNull().default(0),
+    /** The AI review found products of several departments here: each product is classified by name. */
+    mixed: boolean("mixed").notNull().default(false),
+    /** When the AI review looked at it; it is not reviewed again unless an admin resets it. */
+    aiCheckedAt: datetime("ai_checked_at"),
   },
   (t) => [
     uniqueIndex("shop_categories_uq").on(t.shopId, t.externalId),
@@ -129,6 +136,8 @@ export const products = mysqlTable(
     inStock: boolean("in_stock").notNull().default(true),
     shopCategoryId: int("shop_category_id"),
     categoryId: int("category_id"),
+    /** Per-product AI answer, only for products in a "mixed" shop category; wins over the rules. */
+    aiCategoryId: int("ai_category_id"),
     highlightScore: int("highlight_score").notNull().default(0),
     clicks: int("clicks").notNull().default(0),
     firstSeenAt: datetime("first_seen_at").notNull().default(now),

@@ -52,7 +52,7 @@ Run the second command twice: once for `SESSION_SECRET`, once for `WORKER_TOKEN`
 
 1. hPanel → **Websites → Add website → Node.js Apps**, and connect the GitHub repository (or upload the code).
 2. Settings:
-   - Node.js version: **22** (20.9 or newer works)
+   - Node.js version: **22** (20.9 or newer works; not 24.13.1+, see `next.config.ts`)
    - Build command: `npm run build`
    - Start command: `npm start`
 3. Environment variables:
@@ -71,45 +71,58 @@ Run the second command twice: once for `SESSION_SECRET`, once for `WORKER_TOKEN`
 
 4. Deploy, then open `https://your-domain.al/admin` and sign in.
 
-### Load the starting data (once)
+### Load the starting data (once, and after schema or shop-list changes)
 
-The categories, exchange rates and the 70 verified seed shops come from `data/`. Over SSH (hPanel →
-**Advanced → SSH Access**), in the app folder:
+The categories, exchange rates and the curated shop list come from `data/`; the tables come from the
+migrations in `drizzle/`. The deployed app folder holds only the server bundle, so the job scripts are
+built in a folder of their own over SSH (hPanel → **Advanced → SSH Access**).
+
+`node` is not on the SSH path on Hostinger; each session starts with:
 
 ```bash
+export PATH=/opt/alt/alt-nodejs22/root/usr/bin:$PATH
+```
+
+Copy the source that Hostinger checked out and build the job scripts:
+
+```bash
+mkdir -p ~/kutablej-jobs
+cp -r ~/domains/YOUR-SITE/hbuilds/last-source/. ~/kutablej-jobs/
+cd ~/kutablej-jobs
+npm ci --no-audit --no-fund
+npm run build:jobs
+```
+
+Create `~/kutablej-jobs/.env` (cron jobs do not see the panel's environment variables) with at least
+`DATABASE_URL`, then `chmod 600 .env`, and run:
+
+```bash
+node --env-file=.env worker-dist/migrate.js
 node --env-file=.env worker-dist/seed.js
 ```
 
-This needs a `.env` file in the app folder with at least `DATABASE_URL` (see step 5; the same file serves
-both). It is safe to run again: categories are updated, existing shops are left alone.
+Both are safe to run again: migrations already applied are skipped, categories are updated and existing
+shops are left alone. After a deploy that adds a migration or shops, repeat the `cp`, `npm ci`,
+`build:jobs`, migrate and seed steps.
+
+**Passwords with special characters.** `DATABASE_URL` is a URL, so in the password write `/` as `%2F`,
+`?` as `%3F`, `!` as `%21`, `@` as `%40`, `#` as `%23` and `%` as `%25` (it is decoded when connecting),
+or use a password of letters and digits only. Otherwise the build fails with `ERR_INVALID_URL`.
 
 ## 5. Daily maintenance cron (hPanel)
 
 Maintenance refreshes exchange rates and prices in Lek, re-runs category mapping, scores products for the
 home page, frees shops held by workers that died, and deletes old history.
 
-1. Over SSH, create `.env` in the app folder (cron jobs do not see the panel's environment variables):
+hPanel → **Advanced → Cron Jobs** → custom command, once a day (for example 04:30), using the folder and
+`.env` from step 4:
 
-   ```bash
-   echo 'DATABASE_URL=mysql://USER:PASSWORD@localhost:3306/DATABASE' > .env
-   chmod 600 .env
-   ```
+```
+/opt/alt/alt-nodejs22/root/usr/bin/node --env-file=/home/USER/kutablej-jobs/.env /home/USER/kutablej-jobs/worker-dist/maintenance.js
+```
 
-2. Find the absolute paths:
-
-   ```bash
-   pwd          # the app folder, for example /home/u123456789/domains/your-domain.al/nodejs
-   which node   # the Node.js binary
-   ```
-
-3. hPanel → **Advanced → Cron Jobs** → custom command, once a day (for example 04:30):
-
-   ```
-   /path/to/node --env-file=/APP/.env /APP/worker-dist/maintenance.js
-   ```
-
-   Hostinger limits: the command must be at most 255 characters and must not contain `%`; a job may run
-   30 minutes (this one takes seconds).
+Hostinger limits: the command must be at most 255 characters and must not contain `%` (an encoded
+password in `.env` is fine); a job may run 30 minutes (this one takes seconds).
 
 You can also start it by hand over SSH to check it: it prints one line per task.
 
@@ -122,13 +135,14 @@ Repository → **Settings → Secrets and variables → Actions → New reposito
 | `WORKER_API_URL` | `https://your-domain.al` (no trailing slash) |
 | `WORKER_TOKEN` | the same value as on Hostinger |
 | `BRAVE_SEARCH_KEY` | optional: a [Brave Search API](https://brave.com/search/api/) key; discovery then also searches the web (a few queries a day, within the free tier) |
+| `GEMINI_API_KEY` | optional: a free [Google AI Studio](https://aistudio.google.com/apikey) key; the weekly AI review then sorts the shop categories the keyword rules cannot (about 10 requests a week, within the free tier). Only public category and product names are sent; on the free tier Google may use them to improve its models. |
 
 Turn the scheduled workflows back on. Sync, Discover and Keep-alive were turned off after the first push,
 so they wouldn't fail before the site and secrets existed. Either run this
 (with the [GitHub CLI](https://cli.github.com/), signed in), or click **Enable workflow** on each one under **Actions**:
 
 ```powershell
-foreach ($wf in "sync.yml","discover.yml","keepalive.yml") { gh workflow enable $wf --repo noelljarja/alb-shop }
+foreach ($wf in "sync.yml","discover.yml","keepalive.yml","categorize.yml") { gh workflow enable $wf --repo noelljarja/alb-shop }
 ```
 
 Then **Actions → Sync shops → Run workflow** to start the first sync by hand. The first full pass over all
@@ -140,6 +154,9 @@ The workflows:
 - `discover.yml`: daily; new shops appear under **Admin → Candidates** for review.
 - `keepalive.yml`: monthly; GitHub pauses scheduled workflows after 60 days without repository activity,
   and this re-enables them.
+- `categorize.yml`: weekly; asks Gemini about shop categories the rules could not map or whose products
+  disagree with them. Does nothing without `GEMINI_API_KEY`. Answers show as "(AI)" under
+  **Admin → Category mapping**, where **Reset AI mappings** undoes them; a mapping by hand always wins.
 - `ci.yml`: typecheck, tests and build on every push.
 
 ## 7. Optional: "Sync now" and "Run discovery now" buttons

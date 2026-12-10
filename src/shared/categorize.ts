@@ -1,11 +1,24 @@
 /**
- * Map a shop's own category path (e.g. "Veshje > Femra > Këpucë") onto the global category tree.
+ * Map a shop's own category path (e.g. "Veshje > Femra > Këpucë") or a product name onto the global
+ * category tree.
+ *
+ * How a path is matched:
+ *  1. Every segment gives evidence for top-level categories (a subcategory match counts for its parent).
+ *     The first segment is usually the shop's department, so it weighs a little more: in
+ *     "Lodra > Kuba ndërtimi" the toys department wins over the word "ndërtimi".
+ *  2. Inside the winning top-level category, the subcategory with the best evidence wins, the last
+ *     segment weighing most. With no subcategory evidence the top-level category itself is used.
  *
  * Keyword rules (keywords are normalized: lowercase, no diacritics):
  *  - multi-word keywords must appear as whole words, in order;
- *  - single words of 5+ letters also match as a prefix ("kepuc" → "kepucet"), shorter ones must match exactly;
- *  - a keyword starting with "@" only counts when the category's parent also matched somewhere in the path
- *    (e.g. kids-clothing has "@veshje": "Fëmijë > Veshje" → kids clothing, but plain "Veshje" → fashion).
+ *  - words of 5+ letters also match other endings of the same stem ("sharre" → "sharra", "kepuc" →
+ *    "kepucet"); shorter ones must match exactly;
+ *  - within a segment or name the first matching noun wins (Albanian puts the head noun first:
+ *    "Çantë dore lëkure" is a bag), and matches after "për"/"me"/"for"/"with" count less;
+ *  - a keyword starting with "~" is a modifier (a gender, an audience) and weighs less than a noun for
+ *    the product itself: "Men Bags" is bags, "Femra > Veshje" is still women's clothing;
+ *  - a keyword starting with "@" only counts when the category's parent also matched somewhere in the
+ *    path (e.g. kids-clothing has "@veshje": "Fëmijë > Veshje" → kids clothing, plain "Veshje" → fashion).
  */
 import { normalizeText } from "./normalize";
 
@@ -19,38 +32,57 @@ export interface CategoryDef {
 
 interface Pattern {
   words: string[];
+  /** Per word: the prefix a text word must start with (whole word for short keywords). */
+  stems: (string | null)[];
   contextual: boolean;
+  /** Strength factor: 1, or less for "~" modifiers. */
+  weight: number;
 }
 
 interface Prepared {
   def: CategoryDef;
+  topId: number;
   patterns: Pattern[];
 }
 
+const QUALIFIERS = new Set(["per", "for", "me", "with", "dhe", "and"]);
+
+/** The stem a word of 5+ letters may be matched by: trailing vowels dropped, at least 4 letters left. */
+function stemOf(kw: string): string | null {
+  if (kw.length < 5) return null;
+  const s = kw.replace(/[aeiouy]+$/, "");
+  return s.length >= 4 ? s : kw;
+}
+
 function toPatterns(def: CategoryDef): Pattern[] {
-  const raw = [...def.keywords, ...def.nameSq.split("&"), ...def.nameEn.split("&")];
+  // Category names count as keywords, but only whole: "Çanta & Aksesorë" must not make every
+  // "Aksesorë …" path fashion.
+  const raw = [...def.keywords, def.nameSq, def.nameEn];
   const seen = new Set<string>();
   const out: Pattern[] = [];
   for (const kw of raw) {
-    const contextual = kw.trim().startsWith("@");
-    const norm = normalizeText(kw.replace(/^@/, ""));
-    if (!norm || seen.has(norm + contextual)) continue;
-    seen.add(norm + contextual);
-    out.push({ words: norm.split(" "), contextual });
+    const flags = /^[@~]+/.exec(kw.trim())?.[0] ?? "";
+    const contextual = flags.includes("@");
+    const norm = normalizeText(kw.trim().slice(flags.length).replace(/&/g, " "));
+    if (!norm || seen.has(norm + flags)) continue;
+    seen.add(norm + flags);
+    const words = norm.split(" ").filter(Boolean);
+    out.push({ words, stems: words.map(stemOf), contextual, weight: flags.includes("~") ? 0.8 : 1 });
   }
   return out;
 }
 
-function wordMatches(word: string, kw: string): boolean {
-  return word === kw || (kw.length >= 5 && word.startsWith(kw));
+function wordMatches(word: string, kw: string, stem: string | null): boolean {
+  return word === kw || (stem != null && word.startsWith(stem));
 }
 
 /**
- * Strength of the best matching pattern in `words` (0 = no match): the keyword length, reduced when the
- * match comes after "për"/"for" (Albanian puts the main noun first: "Parfume për meshkuj").
+ * Strength of the best matching pattern in `words` (0 = none). A match at the head of the text is
+ * worth about 1; every later word costs a little, and a match after a qualifier ("për", "me"…) about
+ * half. Longer, multi-word keywords win ties.
  */
-function matchLength(words: string[], patterns: Pattern[], allowContextual: boolean): number {
-  const qualifierAt = words.findIndex((w) => w === "per" || w === "for" || w === "me" || w === "with");
+function matchStrength(words: string[], patterns: Pattern[], allowContextual: boolean): number {
+  const qualifierAt = words.findIndex((w) => QUALIFIERS.has(w));
   let best = 0;
   for (const p of patterns) {
     if (p.contextual && !allowContextual) continue;
@@ -58,16 +90,16 @@ function matchLength(words: string[], patterns: Pattern[], allowContextual: bool
     for (let i = 0; i + n <= words.length; i++) {
       let ok = true;
       for (let j = 0; j < n; j++) {
-        if (!wordMatches(words[i + j], p.words[j])) {
+        if (!wordMatches(words[i + j], p.words[j], p.stems[j])) {
           ok = false;
           break;
         }
       }
-      if (ok) {
-        const len = p.words.join(" ").length;
-        best = Math.max(best, qualifierAt >= 0 && i > qualifierAt ? len * 0.5 : len + 100);
-        break;
-      }
+      if (!ok) continue;
+      const base = qualifierAt >= 0 && i >= qualifierAt ? 0.45 : 1;
+      const s = (base - 0.03 * Math.min(i, 10) + 0.04 * (n - 1) + 0.001 * p.words.join(" ").length) * p.weight;
+      if (s > best) best = s;
+      break; // the earliest match of a pattern is its best
     }
   }
   return best;
@@ -76,64 +108,119 @@ function matchLength(words: string[], patterns: Pattern[], allowContextual: bool
 export interface CategoryMatch {
   categoryId: number;
   score: number;
+  /** Evidence for the top-level category alone (about 1 for a head-noun match in one segment). */
+  topScore: number;
 }
 
-export function createCategorizer(defs: CategoryDef[]) {
-  const prepared: Prepared[] = defs.map((def) => ({ def, patterns: toPatterns(def) }));
+export interface Categorizer {
+  matchPath(path: string): CategoryMatch | null;
+  matchProductName(name: string): CategoryMatch | null;
+  /** Top-level category of a category id (itself when it is top-level). */
+  topOf(categoryId: number): number | null;
+}
 
-  /** Match a category path. Segments separated by ">" or "/" ; the last segment weighs most. */
+export function createCategorizer(defs: CategoryDef[]): Categorizer {
+  const byId = new Map(defs.map((d) => [d.id, d]));
+  const prepared: Prepared[] = defs.map((def) => ({ def, topId: def.parentId ?? def.id, patterns: toPatterns(def) }));
+  const tops = prepared.filter((p) => p.def.parentId == null);
+
+  /** Match one list of segments: top-level evidence first, then the best subcategory inside it. */
+  function matchSegments(segments: string[][]): CategoryMatch | null {
+    if (!segments.length) return null;
+    const last = segments.length - 1;
+
+    // Which top-level categories match anywhere (non-contextual): context for "@" keywords.
+    const topMatched = new Set<number>();
+    for (const p of prepared) {
+      if (segments.some((seg) => matchStrength(seg, p.patterns, false) > 0)) topMatched.add(p.topId);
+    }
+    if (!topMatched.size) return null;
+
+    // 1. Top-level evidence: per segment, the best match of the category or any of its children.
+    const strength = (p: Prepared, seg: string[]) => matchStrength(seg, p.patterns, p.def.parentId != null && topMatched.has(p.topId));
+    let bestTop: { id: number; score: number } | null = null;
+    for (const t of tops) {
+      if (!topMatched.has(t.def.id)) continue;
+      const family = prepared.filter((p) => p.topId === t.def.id);
+      let score = 0;
+      segments.forEach((seg, idx) => {
+        const s = Math.max(...family.map((p) => strength(p, seg)));
+        score += s * (idx === 0 && segments.length > 1 ? 1.15 : 1);
+      });
+      if (score > 0 && (!bestTop || score > bestTop.score)) bestTop = { id: t.def.id, score };
+    }
+    if (!bestTop) return null;
+
+    // 2. Subcategory inside it: the last segment weighs most.
+    let bestSub: { id: number; score: number } | null = null;
+    for (const p of prepared) {
+      if (p.def.parentId !== bestTop.id) continue;
+      let score = 0;
+      segments.forEach((seg, idx) => {
+        const s = strength(p, seg);
+        if (s) score = Math.max(score, s * (idx === last ? 1 : 0.6 ** (last - idx)));
+      });
+      if (score > 0 && (!bestSub || score > bestSub.score)) bestSub = { id: p.def.id, score };
+    }
+    return bestSub
+      ? { categoryId: bestSub.id, score: bestTop.score + bestSub.score, topScore: bestTop.score }
+      : { categoryId: bestTop.id, score: bestTop.score, topScore: bestTop.score };
+  }
+
+  /** Match a category path. Segments are separated by ">", "/", "»", "›" or "|". */
   function matchPath(path: string): CategoryMatch | null {
     const segments = path
       .split(/\s*(?:>|\/|»|›|\|)\s*/)
       .map((s) => normalizeText(s).split(" ").filter(Boolean))
       .filter((s) => s.length);
-    if (!segments.length) return null;
-
-    // First pass: which categories match any segment (non-contextual) — used for parent context.
-    const matchedAnywhere = new Set<number>();
-    for (const p of prepared) {
-      if (segments.some((seg) => matchLength(seg, p.patterns, false) > 0)) matchedAnywhere.add(p.def.id);
-    }
-
-    let best: CategoryMatch | null = null;
-    let bestLen = 0;
-    for (const p of prepared) {
-      const isSub = p.def.parentId != null;
-      const parentMatched = isSub && matchedAnywhere.has(p.def.parentId!);
-      let score = 0;
-      let len = 0;
-      segments.forEach((seg, idx) => {
-        const l = matchLength(seg, p.patterns, parentMatched);
-        if (!l) return;
-        const weight = idx === segments.length - 1 ? 1 : 0.6 ** (segments.length - 1 - idx);
-        // Matches before a "për ..." qualifier are the head noun and weigh more.
-        const s = weight * (isSub ? 1.2 : 1) * (l >= 100 ? 1 : 0.7);
-        if (s > score) {
-          score = s;
-          len = l;
-        }
-      });
-      if (!score) continue;
-      if (parentMatched) score += 0.5;
-      if (!best || score > best.score || (score === best.score && len > bestLen)) {
-        best = { categoryId: p.def.id, score };
-        bestLen = len;
-      }
-    }
-    return best;
+    return matchSegments(segments);
   }
 
-  /** Low-confidence fallback from a product name: only subcategories, only keywords of 5+ letters. */
+  /** Match a product name (one segment). Lower confidence than a shop category. */
   function matchProductName(name: string): CategoryMatch | null {
     const words = normalizeText(name).split(" ").filter(Boolean);
-    let best: CategoryMatch | null = null;
-    for (const p of prepared) {
-      if (p.def.parentId == null) continue;
-      const l = matchLength(words, p.patterns.filter((x) => x.words.join(" ").length >= 5), false);
-      if (l && (!best || l > best.score)) best = { categoryId: p.def.id, score: l };
-    }
-    return best;
+    return words.length ? matchSegments([words]) : null;
   }
 
-  return { matchPath, matchProductName };
+  function topOf(categoryId: number): number | null {
+    const d = byId.get(categoryId);
+    return d ? (d.parentId ?? d.id) : null;
+  }
+
+  return { matchPath, matchProductName, topOf };
+}
+
+/** A name must match at least this well (head noun, early) to categorize a product or contradict its shop category. */
+const NAME_MIN = 0.5;
+const NAME_STRONG = 0.85;
+
+export interface ProductCategoryInput {
+  /** The shop category's mapping, if any. */
+  mapped: number | null;
+  /** The shop category holds several departments (AI review, or most of its names disagree): go by name. */
+  mixed?: boolean;
+  /** A per-product AI answer, which wins over everything. */
+  ai?: number | null;
+  name: string;
+}
+
+/**
+ * The category a product gets: its AI answer; else its shop category's mapping; else (no mapping, or a
+ * mixed shop category) what its name clearly says. `conflict` is true when the name clearly points to
+ * another department than the shop category: counted per shop category, many conflicts make it mixed
+ * and queue it for the AI review. `noConflictTops` are departments whose product names say little
+ * (book titles), never counted.
+ */
+export function resolveProductCategory(c: Categorizer, input: ProductCategoryInput, noConflictTops: ReadonlySet<number> = new Set()) {
+  const byName = c.matchProductName(input.name);
+  const nameId = byName && byName.topScore >= NAME_MIN ? byName.categoryId : null;
+  let conflict = false;
+  if (input.mapped != null && byName && byName.topScore >= NAME_STRONG) {
+    const mappedTop = c.topOf(input.mapped);
+    conflict = mappedTop !== c.topOf(byName.categoryId) && !(mappedTop != null && noConflictTops.has(mappedTop));
+  }
+  if (input.ai) return { categoryId: input.ai, conflict };
+  if (input.mapped == null) return { categoryId: nameId, conflict };
+  if (input.mixed) return { categoryId: nameId ?? input.mapped, conflict };
+  return { categoryId: input.mapped, conflict };
 }

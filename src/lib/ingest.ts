@@ -8,7 +8,8 @@ import type { z } from "zod";
 import type { candidatesRequest, claimRequest, finishRequest, productsRequest, shopInfoRequest } from "@/shared/api";
 import type { ClaimedShop, ScrapedCategory, SyncCursor } from "@/shared/types";
 import { domainOf, normalizeText, stripHtml } from "@/shared/normalize";
-import { getCategorizer } from "./categories";
+import { getCategorizer, getCategoryResolver } from "./categories";
+import { resolveProductCategory } from "@/shared/categorize";
 import { getRates, toAll } from "./currency";
 import { refreshHighlights } from "./maintenance";
 
@@ -86,7 +87,7 @@ export class IngestError extends Error {
 async function upsertShopCategories(shopId: number, cats: ScrapedCategory[]) {
   const unique = new Map<string, ScrapedCategory>();
   for (const c of cats) unique.set(c.externalId, c);
-  const result = new Map<string, { id: number; categoryId: number | null }>();
+  const result = new Map<string, { id: number; categoryId: number | null; trusted: boolean; mixed: boolean }>();
   if (!unique.size) return result;
 
   const categorizer = await getCategorizer();
@@ -110,16 +111,22 @@ async function upsertShopCategories(shopId: number, cats: ScrapedCategory[]) {
         name: sql`VALUES(name)`,
         path: sql`VALUES(path)`,
         url: sql`VALUES(url)`,
-        // Keep admin mappings; refresh automatic ones.
-        mappedCategoryId: sql`IF(mapping_source = 'admin', mapped_category_id, VALUES(mapped_category_id))`,
-        mappingSource: sql`IF(mapping_source = 'admin', 'admin', VALUES(mapping_source))`,
+        // Keep admin and AI mappings; refresh automatic ones. (mapping_source is read before it is set.)
+        mappedCategoryId: sql`IF(mapping_source IN ('admin', 'ai'), mapped_category_id, VALUES(mapped_category_id))`,
+        mappingSource: sql`IF(mapping_source IN ('admin', 'ai'), mapping_source, VALUES(mapping_source))`,
       },
     });
   const rows = await db
-    .select({ id: schema.shopCategories.id, externalId: schema.shopCategories.externalId, mapped: schema.shopCategories.mappedCategoryId })
+    .select({
+      id: schema.shopCategories.id,
+      externalId: schema.shopCategories.externalId,
+      mapped: schema.shopCategories.mappedCategoryId,
+      source: schema.shopCategories.mappingSource,
+      mixed: schema.shopCategories.mixed,
+    })
     .from(schema.shopCategories)
     .where(and(eq(schema.shopCategories.shopId, shopId), inArray(schema.shopCategories.externalId, [...unique.keys()])));
-  for (const r of rows) result.set(r.externalId, { id: r.id, categoryId: r.mapped });
+  for (const r of rows) result.set(r.externalId, { id: r.id, categoryId: r.mapped, trusted: r.source === "admin" || r.source === "ai", mixed: r.mixed });
   return result;
 }
 
@@ -127,7 +134,7 @@ export async function ingestProducts(input: ProductsInput) {
   const shop = await assertLease(input.shopId, input.runId);
   const passRunId = shop.currentRunId ?? input.runId;
   const rates = await getRates();
-  const categorizer = await getCategorizer();
+  const { categorizer, noVetoTops } = await getCategoryResolver();
 
   // Deduplicate by externalId within the batch.
   const byId = new Map(input.products.map((p) => [p.externalId, p]));
@@ -140,7 +147,12 @@ export async function ingestProducts(input: ProductsInput) {
   if (products.length) {
     const rows = products.map((p) => {
       const cat = p.category ? catMap.get(p.category.externalId) : undefined;
-      const categoryId = cat?.categoryId ?? categorizer.matchProductName(p.name)?.categoryId ?? null;
+      // In a "mixed" shop category each product goes by its own name (an AI answer is kept below).
+      const { categoryId } = resolveProductCategory(
+        categorizer,
+        { mapped: cat?.categoryId ?? null, mixed: cat?.mixed, name: p.name },
+        noVetoTops,
+      );
       const currency = (p.currency ?? shop.currency).toUpperCase();
       const effective = p.salePrice ?? p.price ?? null;
       const searchText = normalizeText([p.name, p.brand, p.category?.name].filter(Boolean).join(" "));
@@ -181,7 +193,8 @@ export async function ingestProducts(input: ProductsInput) {
           priceAll: sql`VALUES(price_all)`,
           inStock: sql`VALUES(in_stock)`,
           shopCategoryId: sql`VALUES(shop_category_id)`,
-          categoryId: sql`VALUES(category_id)`,
+          // An AI answer wins (0 = the AI found nothing fitting: the rules decide).
+          categoryId: sql`COALESCE(NULLIF(ai_category_id, 0), VALUES(category_id))`,
           lastRunId: sql`VALUES(last_run_id)`,
           lastSeenAt: sql`NOW()`,
           active: sql`1`,

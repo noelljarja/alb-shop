@@ -172,7 +172,7 @@ export interface SearchResult {
 }
 
 export async function searchProducts(p: SearchParams): Promise<SearchResult> {
-  const pageSize = Math.min(p.pageSize ?? 24, 60);
+  const pageSize = Math.min(Math.max(1, p.pageSize ?? 25), 150);
   const page = Math.max(1, Math.min(p.page ?? 1, 200));
   const base: SQL[] = [eq(products.active, true), eq(shops.status, "active")];
   const text = p.q ? textConditions(p.q) : { where: null, score: null };

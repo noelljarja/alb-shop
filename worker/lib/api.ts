@@ -1,6 +1,6 @@
 /** Client for the website's worker API (runs in GitHub Actions or locally). */
 import "dotenv/config";
-import type { CandidateInput, ClaimRequest, FinishRequest, ProductsRequest, ShopInfoRequest } from "../../src/shared/api";
+import type { CandidateInput, CategoryReviewRequest, ClaimRequest, FinishRequest, ProductsRequest, ShopInfoRequest } from "../../src/shared/api";
 import type { ClaimedShop } from "../../src/shared/types";
 
 const BASE = (process.env.WORKER_API_URL ?? process.env.SITE_URL ?? "http://localhost:3000").replace(/\/+$/, "");
@@ -43,6 +43,13 @@ export const api = {
   finish: (req: FinishRequest) => call<{ deactivated: number }>("POST", "/finish", req),
   candidates: (candidates: CandidateInput[]) => call<{ inserted: number }>("POST", "/candidates", { candidates }),
   knownDomains: () => call<{ domains: string[]; shopUrls: string[]; suggestions: string[] }>("GET", "/known-domains"),
+  categoryReview: () =>
+    call<{
+      categories: { id: number; parentId: number | null; name: string }[];
+      shopCategories: { id: number; shop: string; path: string; products: number; samples: string[] }[];
+      products: { id: number; name: string; shop: string }[];
+    }>("GET", "/category-review"),
+  categoryReviewAnswers: (req: CategoryReviewRequest) => call<{ categories: number; products: number; changed: number }>("POST", "/category-review", req),
 };
 
 export function runId(prefix = "run"): string {

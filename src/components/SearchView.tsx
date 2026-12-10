@@ -6,12 +6,14 @@ import { ProductGrid } from "./ProductCard";
 import { AutoSubmitSelect } from "./AutoSubmit";
 import { TrackPage } from "./TrackPage";
 import { CategoryIcon } from "./CategoryIcon";
+import { FiltersDetails } from "./FiltersDetails";
 
 type Raw = Record<string, string | string[] | undefined>;
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 const num = (v: string | undefined) => (v && /^\d+(\.\d+)?$/.test(v) ? Number(v) : undefined);
 const COUNTRIES = ["AL", "XK", "MK", "ME", "OT"] as const;
 const SORTS = ["relevance", "newest", "price_asc", "price_desc", "popular"] as const;
+export const PER_PAGE = [25, 50, 100, 150] as const;
 
 export function parseSearchParams(raw: Raw): SearchParams {
   const country = first(raw.country)?.toUpperCase();
@@ -27,6 +29,7 @@ export function parseSearchParams(raw: Raw): SearchParams {
     onSale: first(raw.sale) === "1",
     sort: SORTS.includes(sort as (typeof SORTS)[number]) ? (sort as SearchParams["sort"]) : undefined,
     page: num(first(raw.page)),
+    pageSize: PER_PAGE.find((n) => String(n) === first(raw.per)),
   };
 }
 
@@ -53,7 +56,16 @@ export async function SearchView({ raw, path, fixed = {} }: { raw: Raw; path: st
     stock: params.inStock,
     sale: params.onSale,
     sort: raw.sort ? params.sort : undefined,
+    per: params.pageSize,
   };
+  const activeFilters = [
+    current.category,
+    current.shop,
+    params.country,
+    params.minPrice !== undefined || params.maxPrice !== undefined,
+    params.inStock,
+    params.onSale,
+  ].filter(Boolean).length;
   const href = (over: Record<string, string | number | boolean | undefined>) => action + qs({ ...current, ...over, page: over.page });
 
   // Statistics: which kind of page this is, and where product clicks come from.
@@ -83,12 +95,20 @@ export async function SearchView({ raw, path, fixed = {} }: { raw: Raw; path: st
         <TrackPage kind={pageKind} pageKey={pageKey} q={pageKind === "search" ? params.q : undefined} results={result.total} />
       )}
       <aside className="w-full shrink-0 lg:w-64">
-        <form action={action} method="get" className="space-y-5 rounded-xl border border-stone-200 bg-white p-4 text-sm">
+        <FiltersDetails
+          summary={
+            <h2>
+              {t("search.filters")}
+              {activeFilters > 0 && <span className="ml-1 text-primary"> ({activeFilters})</span>}
+            </h2>
+          }
+        >
+        <form action={action} method="get" className="space-y-5">
           {params.q && <input type="hidden" name="q" value={params.q} />}
           {current.category && <input type="hidden" name="category" value={current.category} />}
           {current.shop && <input type="hidden" name="shop" value={current.shop} />}
           {current.sort && <input type="hidden" name="sort" value={current.sort} />}
-          <h2 className="font-semibold text-stone-800">{t("search.filters")}</h2>
+          {current.per && <input type="hidden" name="per" value={current.per} />}
 
           {!fixed.category && (
             <div>
@@ -180,6 +200,7 @@ export async function SearchView({ raw, path, fixed = {} }: { raw: Raw; path: st
             <a href={action + qs({ q: params.q })} className="text-stone-500 hover:text-secondary-deep">{t("search.clear")}</a>
           </div>
         </form>
+        </FiltersDetails>
       </aside>
 
       <section className="min-w-0 flex-1">
@@ -188,8 +209,8 @@ export async function SearchView({ raw, path, fixed = {} }: { raw: Raw; path: st
             {params.q && <span className="font-medium text-stone-800">{t("search.resultsFor", { q: params.q })} · </span>}
             {t("search.results", { count: result.total })}
           </p>
-          <form action={action} method="get" className="flex items-center gap-2 text-sm">
-            {Object.entries({ ...current, sort: undefined }).map(([k, v]) =>
+          <form action={action} method="get" className="flex flex-wrap items-center gap-2 text-sm">
+            {Object.entries({ ...current, sort: undefined, per: undefined }).map(([k, v]) =>
               v === undefined || v === false || v === "" ? null : <input key={k} type="hidden" name={k} value={v === true ? "1" : String(v)} />,
             )}
             <label htmlFor="sort" className="text-stone-500">{t("search.sort")}</label>
@@ -199,6 +220,12 @@ export async function SearchView({ raw, path, fixed = {} }: { raw: Raw; path: st
               <option value="price_asc">{t("search.sortPriceAsc")}</option>
               <option value="price_desc">{t("search.sortPriceDesc")}</option>
               <option value="popular">{t("search.sortPopular")}</option>
+            </AutoSubmitSelect>
+            <label htmlFor="per" className="ml-2 text-stone-500">{t("search.perPage")}</label>
+            <AutoSubmitSelect id="per" name="per" defaultValue={String(result.pageSize)} className="rounded-md border border-stone-300 bg-white px-2 py-1.5">
+              {PER_PAGE.map((n) => (
+                <option key={n} value={n}>{n}</option>
+              ))}
             </AutoSubmitSelect>
             <noscript><button type="submit">{t("search.apply")}</button></noscript>
           </form>

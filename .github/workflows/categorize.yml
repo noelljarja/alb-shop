@@ -1,0 +1,35 @@
+# AI category review: asks Google Gemini (free tier) about the few shop categories and products the
+# keyword rules cannot settle. Usually there is little or nothing to do. Without the GEMINI_API_KEY
+# secret it does nothing. See worker/categorize.ts.
+name: Review categories (AI)
+
+on:
+  schedule:
+    - cron: "17 5 * * 1" # weekly, Monday 05:17 UTC
+  workflow_dispatch:
+
+concurrency:
+  group: categorize
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  categorize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      WORKER_API_URL: ${{ secrets.WORKER_API_URL }}
+      WORKER_TOKEN: ${{ secrets.WORKER_TOKEN }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      MAX_REQUESTS: "10"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Review
+        run: npx tsx worker/categorize.ts

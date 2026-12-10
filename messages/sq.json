@@ -33,6 +33,7 @@
     "apply": "Apliko",
     "clear": "Pastro filtrat",
     "sort": "Rendit",
+    "perPage": "Shfaq",
     "sortRelevance": "Më të përshtatshmet",
     "sortNewest": "Më të rejat",
     "sortPriceAsc": "Çmimi: nga më i ulëti",
@@ -58,7 +59,8 @@
     "viewAllShops": "Shiko të gjitha dyqanet",
     "filterCountry": "Shteti",
     "filterCategory": "Kategoria",
-    "all": "Të gjitha"
+    "all": "Të gjitha",
+    "loading": "Duke ngarkuar…"
   },
   "shop": {
     "products": "{count, plural, one {# produkt} other {# produkte}}",

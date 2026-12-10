@@ -1,0 +1,145 @@
+/**
+ * AI category review: asks Google Gemini (free tier) about the few shop categories and products the
+ * keyword rules cannot settle, and stores the answers on the website. See src/lib/category-review.ts
+ * for what gets queued. Runs weekly in GitHub Actions (categorize.yml) or locally:
+ *   npx tsx worker/categorize.ts
+ *
+ * Env: WORKER_API_URL, WORKER_TOKEN, GEMINI_API_KEY, GEMINI_MODEL (default gemini-flash-lite-latest),
+ *      MAX_REQUESTS (default 10).
+ * Sends only public shop category names and product names. Without GEMINI_API_KEY it does nothing.
+ */
+import "dotenv/config";
+
+const KEY = process.env.GEMINI_API_KEY ?? "";
+const MODEL = process.env.GEMINI_MODEL || "gemini-flash-lite-latest";
+const MAX_REQUESTS = Number(process.env.MAX_REQUESTS ?? 10);
+const CATEGORY_BATCH = 20;
+const PRODUCT_BATCH = 50;
+let requests = 0;
+
+class RateLimited extends Error {}
+
+type Tree = { id: number; parentId: number | null; name: string }[];
+
+function treeText(tree: Tree): string {
+  const lines: string[] = [];
+  for (const top of tree.filter((c) => c.parentId == null)) {
+    lines.push(`${top.id}: ${top.name}`);
+    for (const c of tree.filter((x) => x.parentId === top.id)) lines.push(`  ${c.id}: ${c.name}`);
+  }
+  return lines.join("\n");
+}
+
+async function gemini<T>(prompt: string, schema: object): Promise<T> {
+  if (requests >= MAX_REQUESTS) throw new RateLimited("request budget for this run used up");
+  requests++;
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
+    method: "POST",
+    headers: { "x-goog-api-key": KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      generationConfig: { temperature: 0, responseMimeType: "application/json", responseSchema: schema },
+    }),
+    signal: AbortSignal.timeout(90_000),
+  });
+  if (res.status === 429) throw new RateLimited("Gemini rate limit reached");
+  const body = (await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[]; error?: { message?: string } };
+  if (!res.ok) throw new Error(`Gemini ${res.status}: ${body.error?.message ?? "error"}`);
+  const text = body.candidates?.[0]?.content?.parts?.[0]?.text;
+  if (!text) throw new Error("Gemini returned no text");
+  // Stay well inside the free tier's per-minute limit.
+  await new Promise((r) => setTimeout(r, 5000));
+  return JSON.parse(text) as T;
+}
+
+const RULES = `You sort products of Albanian-language webshops into the category tree below.
+Answer only with ids from the tree. Prefer a subcategory (indented) when one clearly fits, else its
+top-level category. Use null when nothing fits. Names may be Albanian, English, Italian or Macedonian.`;
+
+async function reviewShopCategories(tree: Tree, items: { id: number; shop: string; path: string; products: number; samples: string[] }[]) {
+  const answers: { id: number; categoryId: number | null; mixed: boolean }[] = [];
+  for (let i = 0; i < items.length; i += CATEGORY_BATCH) {
+    const batch = items.slice(i, i + CATEGORY_BATCH);
+    const prompt = `${RULES}
+
+For each shop category, look at its name and sample products. If the products clearly belong to
+different top-level categories, set "mixed": true (then each product is sorted on its own) and give the
+most common category as "categoryId". Otherwise "mixed": false.
+
+Category tree:
+${treeText(tree)}
+
+Shop categories:
+${batch.map((c) => `- id ${c.id}: shop "${c.shop}", category "${c.path}", ${c.products} products, e.g. ${c.samples.map((s) => `"${s}"`).join(", ")}`).join("\n")}`;
+    const res = await gemini<{ id: number; categoryId: number | null; mixed: boolean }[]>(prompt, {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: { id: { type: "INTEGER" }, categoryId: { type: "INTEGER", nullable: true }, mixed: { type: "BOOLEAN" } },
+        required: ["id", "categoryId", "mixed"],
+      },
+    });
+    const ids = new Set(batch.map((c) => c.id));
+    answers.push(...res.filter((a) => ids.has(a.id)));
+  }
+  return answers;
+}
+
+async function reviewProducts(tree: Tree, items: { id: number; name: string; shop: string }[]) {
+  const answers: { id: number; categoryId: number | null }[] = [];
+  for (let i = 0; i < items.length; i += PRODUCT_BATCH) {
+    const batch = items.slice(i, i + PRODUCT_BATCH);
+    const prompt = `${RULES}
+
+Category tree:
+${treeText(tree)}
+
+Products:
+${batch.map((p) => `- id ${p.id}: "${p.name}" (shop ${p.shop})`).join("\n")}`;
+    const res = await gemini<{ id: number; categoryId: number | null }[]>(prompt, {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: { id: { type: "INTEGER" }, categoryId: { type: "INTEGER", nullable: true } },
+        required: ["id", "categoryId"],
+      },
+    });
+    const ids = new Set(batch.map((p) => p.id));
+    answers.push(...res.filter((a) => ids.has(a.id)));
+  }
+  return answers;
+}
+
+async function main() {
+  if (!KEY || !process.env.WORKER_API_URL || !process.env.WORKER_TOKEN) {
+    console.log("GEMINI_API_KEY, WORKER_API_URL or WORKER_TOKEN is not set: nothing to do.");
+    return;
+  }
+  // Imported only now: it exits when WORKER_TOKEN is missing.
+  const { api } = await import("./lib/api");
+  const queue = await api.categoryReview();
+  console.log(`Queue: ${queue.shopCategories.length} shop categories, ${queue.products.length} products (model ${MODEL})`);
+  if (!queue.shopCategories.length && !queue.products.length) return;
+
+  const validIds = new Set(queue.categories.map((c) => c.id));
+  const clean = <T extends { categoryId: number | null }>(a: T): T => ({ ...a, categoryId: a.categoryId != null && validIds.has(a.categoryId) ? a.categoryId : null });
+
+  let categories: { id: number; categoryId: number | null; mixed: boolean }[] = [];
+  let products: { id: number; categoryId: number | null }[] = [];
+  try {
+    categories = (await reviewShopCategories(queue.categories, queue.shopCategories)).map(clean);
+    products = (await reviewProducts(queue.categories, queue.products)).map(clean);
+  } catch (err) {
+    // Out of budget or rate-limited: store what we have, the rest waits for the next run.
+    if (!(err instanceof RateLimited)) throw err;
+    console.log(`Stopping early: ${err.message}`);
+  }
+  if (!categories.length && !products.length) return;
+  const r = await api.categoryReviewAnswers({ categories, products });
+  console.log(`Stored ${r.categories} shop categories and ${r.products} products; ${r.changed} products changed category (${requests} Gemini requests).`);
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

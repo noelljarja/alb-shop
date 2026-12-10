@@ -2,6 +2,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { LocaleSwitch } from "./LocaleSwitch";
 import { SearchBox } from "./SearchBox";
+import { HeaderSearch } from "./HeaderSearch";
 import { ConsentLink } from "./Analytics";
 
 export function Header({ q }: { q?: string }) {
@@ -29,9 +30,9 @@ export function Header({ q }: { q?: string }) {
           </svg>
           <span>{t("site.name")}</span>
         </Link>
-        <div className="order-3 w-full md:order-none md:flex-1">
+        <HeaderSearch>
           <SearchBox defaultValue={q} compact />
-        </div>
+        </HeaderSearch>
         <nav className="ml-auto flex items-center gap-4 text-sm text-stone-600">
           <Link href="/shops" className="hover:text-secondary-deep">
             {t("nav.shops")}

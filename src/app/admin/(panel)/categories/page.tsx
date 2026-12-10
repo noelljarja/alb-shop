@@ -1,6 +1,6 @@
 import { and, asc, eq, isNull, sql, type SQL } from "drizzle-orm";
 import { db, schema } from "@/db";
-import { mapCategories, rerunCategorizer } from "../../actions";
+import { mapCategories, rerunCategorizer, resetAiCategories } from "../../actions";
 import { button, buttonLight, Flash, input } from "../../ui";
 
 /** Map shop categories onto the global tree, one by one or in bulk. */
@@ -44,13 +44,18 @@ export default async function CategoryMapping({ searchParams }: { searchParams: 
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-xl font-bold">Category mapping</h1>
-        <form action={rerunCategorizer}>
-          <button className={buttonLight} title="Re-apply keyword rules to every category not mapped by hand">Re-run automatic mapping</button>
-        </form>
+        <div className="flex flex-wrap gap-2">
+          <form action={rerunCategorizer}>
+            <button className={buttonLight} title="Re-apply keyword rules to every category not mapped by hand or by the AI review">Re-run automatic mapping</button>
+          </form>
+          <form action={resetAiCategories}>
+            <button className={buttonLight} title="Drop all AI review answers; the keyword rules decide again and the next review may look again">Reset AI mappings</button>
+          </form>
+        </div>
       </div>
       <Flash msg={sp.msg} />
       <p className="text-stone-500">
-        Each shop has its own categories. They are mapped automatically by keywords (edit them under Category tree). Mapping by hand here always wins and updates the shop's products immediately.
+        Each shop has its own categories. They are mapped automatically by keywords (edit them under Category tree). A weekly AI review (optional, see DEPLOY.md) maps what the rules cannot. Mapping by hand here always wins and updates the shop's products immediately. "Mixed" categories hold several departments; their products are sorted by name.
       </p>
       <form className="flex flex-wrap gap-2">
         <select name="view" defaultValue={view} className={`${input} max-w-40`}>
@@ -94,6 +99,9 @@ export default async function CategoryMapping({ searchParams }: { searchParams: 
                   <td className="px-3 py-1.5">
                     {sc.mappedCategoryId ? mappedName.get(sc.mappedCategoryId) : <span className="text-amber-700">unmapped</span>}
                     {sc.mappingSource === "admin" && <span className="text-xs text-stone-400"> (manual)</span>}
+                    {sc.mappingSource === "ai" && <span className="text-xs text-violet-600"> (AI)</span>}
+                    {sc.mixed && <span className="text-xs text-amber-700"> (mixed)</span>}
+                    {sc.conflicts > 0 && <span className="text-xs text-stone-400" title="Products whose name points to another department"> · {sc.conflicts} conflicts</span>}
                   </td>
                 </tr>
               ))}

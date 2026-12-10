@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import tree from "../data/categories.json";
-import { createCategorizer, type CategoryDef } from "@/shared/categorize";
+import { createCategorizer, resolveProductCategory, type CategoryDef } from "@/shared/categorize";
 
 type Node = { slug: string; nameSq: string; nameEn: string; keywords: string[]; children?: Node[] };
 const defs: (CategoryDef & { slug: string })[] = [];
@@ -33,6 +33,76 @@ describe("categorizer", () => {
     ["Verëra", "alcohol"],
   ])("%s → %s", (path, slug) => {
     expect(slugOf(cat.matchPath(path))).toBe(slug);
+  });
+
+  // Real shop paths that the old matcher put in the wrong place.
+  it.each([
+    ["Lodra > Kuba Ndërtimi", "toys"],
+    ["Aksesore per makineri elektrike dhe me bateri > Punto > Punto metali", "power-tools"],
+    ["Kopshtaria, gjelberimi dhe bujqesia > Motosharra dhe aksesore > Zinxhira per motosharre", "power-tools"],
+    ["Sisteme fiksimi, bulloneri, litare dhe zinxhira > Vida > Vida druri", "hand-tools"],
+    ["Instrumenta mates dhe shenjues > Instrumenta mates manual > Nivelues", "hand-tools"],
+    ["Pompa uji, motopompa dhe gjeneratore > Pompa uji > Pompe ushqimore", "power-tools"],
+    ["Pajisje pune elektrike dhe me bateri > Sharra > Sharra rrethore", "power-tools"],
+    ["Shtëpi > Vegla, Bateri & Hekurishte", "home-garden"], // was small-appliances ("hekur" = iron)
+    ["Shqipëri > Cikli i ulët > Klasa I", "books"],
+    ["Bizhuteri > Byzylykë", "jewelry-watches"],
+  ])("path %s → %s", (path, slug) => {
+    expect(slugOf(cat.matchPath(path))).toBe(slug);
+  });
+
+  // Product names (shops without categories, or names that contradict a broad shop category).
+  it.each([
+    ["ALE - Fustan-kemishe saten i zi", "womens-clothing"],
+    ["ALE - Cante krahu lekure e zeze me nje mini cante", "bags-accessories"],
+    ["ALE - Cante dore e zeze me zinxhire dekorative", "bags-accessories"],
+    ["Blloqe ndërtimi ylber – Goki", "toys"],
+    ["5816266-84E – Zinxhir i gatshem C85 3/8\" për motosharrë", "power-tools"],
+    ["Hemani Argan Oil – Vaj Natyral për Flokë", "beauty"],
+    ["Mbeshtetese Krahu per Makine", "car-accessories"],
+  ])("name %s → %s", (name, slug) => {
+    const m = cat.matchProductName(name);
+    const s = slugOf(m);
+    const parentSlug = s && defs.find((d) => d.slug === s)!.parentId;
+    // A name may resolve to the subcategory or, when it says no more, to its top-level category.
+    expect([s, parentSlug && defs.find((d) => d.id === parentSlug)!.slug]).toContain(slug);
+  });
+
+  it.each([
+    ["Men Bags", "bags-accessories"],
+    ["Switch 2", "gaming"],
+    ["Flamingo > Solucione per Gomat", "tires"],
+  ])("path %s → %s", (path, slug) => {
+    expect(slugOf(cat.matchPath(path))).toBe(slug);
+  });
+
+  it("does not read English 'man' outside fashion", () => {
+    expect(slugOf(cat.matchProductName("Battle Royale: Last Man Standing"))).not.toBe("mens-clothing");
+  });
+
+  describe("resolveProductCategory", () => {
+    const id = (slug: string) => defs.find((d) => d.slug === slug)!.id;
+    it("keeps the shop category even when a name word points elsewhere", () => {
+      const r = resolveProductCategory(cat, { mapped: id("tires"), name: "Alkool Frenash DOT4 F174" });
+      expect(r.categoryId).toBe(id("tires"));
+    });
+    it("counts a clear contradiction as a conflict", () => {
+      const r = resolveProductCategory(cat, { mapped: id("power-tools"), name: "Blloqe ndërtimi ylber – Goki" });
+      expect(r.conflict).toBe(true);
+      expect(r.categoryId).toBe(id("power-tools"));
+    });
+    it("goes by name in a mixed shop category", () => {
+      const r = resolveProductCategory(cat, { mapped: id("power-tools"), mixed: true, name: "Blloqe ndërtimi ylber – Goki" });
+      expect(r.categoryId).toBe(id("toys"));
+    });
+    it("leaves weak names uncategorized instead of guessing", () => {
+      const r = resolveProductCategory(cat, { mapped: null, name: "155/12 – Komplet me 3 meshkuj filetimi DIN 352" });
+      expect(r.categoryId).toBeNull();
+    });
+    it("lets an AI answer win", () => {
+      const r = resolveProductCategory(cat, { mapped: id("power-tools"), ai: id("toys"), name: "x" });
+      expect(r.categoryId).toBe(id("toys"));
+    });
   });
 
   it("returns null for unknown categories", () => {
