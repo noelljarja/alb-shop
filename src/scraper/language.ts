@@ -34,10 +34,10 @@ export interface ShippingSignals {
 
 export function shippingSignals(text: string): ShippingSignals {
   return {
-    mentionsAlbania: /shqip[eë]ri|tiran[aë]|durr[eë]s|shkod[eë]r|vlor[eë]|elbasan|kor[cç][eë]|fier\b|albania/i.test(text),
+    mentionsAlbania: /shqip[eë]ri|tiran[aë]|rrethe(t|ve)?\b|durr[eë]s|shkod[eë]r|vlor[eë]|elbasan|kor[cç][eë]|fier\b|albania/i.test(text),
     lekPrices: /\d[\d.,\s]*\s?(lek[eë]?|all)\b|\b(lek[eë]?|all)\s?\d/i.test(text),
     albanianPhone: /\+?355[\s-]?\d/.test(text),
-    deliveryTerms: /(d[eë]rges[aë]|transport|posta|shp[eë]rndarje|dor[eë]zim)/i.test(text),
+    deliveryTerms: /(d[eë]rges[aë]|transport|posta|shp[eë]rndarje|dor[eë]zim|porosi|falas)/i.test(text),
     kosovo: /kosov[eë]|prishtin[eë]|\+383/i.test(text),
     macedonia: /maqedoni|shkup|tetov[eë]|\+389/i.test(text),
     montenegro: /mal(i|in) i zi|ulqin|tivar|\+382/i.test(text),
