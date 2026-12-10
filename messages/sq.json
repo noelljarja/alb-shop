@@ -1,0 +1,88 @@
+{
+  "site": {
+    "name": "Dyqane Shqip",
+    "tagline": "Kërko produkte në të gjitha dyqanet online shqiptare",
+    "description": "Motori i kërkimit për dyqanet online në Shqipëri, Kosovë, Maqedoni të Veriut dhe Mal të Zi. Gjej produktin dhe bli direkt te dyqani."
+  },
+  "nav": { "categories": "Kategoritë", "shops": "Dyqanet", "suggest": "Sugjero një dyqan", "about": "Rreth nesh", "language": "English" },
+  "search": {
+    "placeholder": "Kërko produkte, marka, dyqane…",
+    "button": "Kërko",
+    "results": "{count, plural, one {# produkt} other {# produkte}}",
+    "resultsFor": "Rezultate për „{q}”",
+    "noResults": "Nuk u gjet asnjë produkt.",
+    "noResultsHint": "Provo fjalë të tjera ose hiq disa filtra.",
+    "filters": "Filtrat",
+    "category": "Kategoria",
+    "allCategories": "Të gjitha kategoritë",
+    "shop": "Dyqani",
+    "allShops": "Të gjitha dyqanet",
+    "country": "Shteti",
+    "allCountries": "Të gjitha shtetet",
+    "price": "Çmimi (Lekë)",
+    "min": "Min",
+    "max": "Maks",
+    "inStock": "Vetëm në gjendje",
+    "onSale": "Vetëm në ofertë",
+    "apply": "Apliko",
+    "clear": "Pastro filtrat",
+    "sort": "Rendit",
+    "sortRelevance": "Më të përshtatshmet",
+    "sortNewest": "Më të rejat",
+    "sortPriceAsc": "Çmimi: nga më i ulëti",
+    "sortPriceDesc": "Çmimi: nga më i larti",
+    "sortPopular": "Më të klikuarat",
+    "prev": "← Para",
+    "next": "Pas →",
+    "page": "Faqja {page} nga {pages}"
+  },
+  "product": {
+    "outOfStock": "Jashtë gjendjes",
+    "sale": "Ofertë",
+    "approx": "≈ {amount}",
+    "noPrice": "Shiko çmimin",
+    "viewAt": "Shiko te {shop}",
+    "foundAt": "Gjetur te"
+  },
+  "home": {
+    "stats": "{products} produkte nga {shops} dyqane",
+    "categoriesTitle": "Shfleto sipas kategorisë",
+    "shopsTitle": "Dyqanet dhe produktet e tyre",
+    "shopsSubtitle": "Një vështrim i shpejtë mbi çfarë shet secili dyqan",
+    "viewAllShops": "Shiko të gjitha dyqanet",
+    "filterCountry": "Shteti",
+    "filterCategory": "Kategoria",
+    "all": "Të gjitha"
+  },
+  "shop": {
+    "products": "{count, plural, one {# produkt} other {# produkte}}",
+    "visit": "Vizito dyqanin",
+    "topCategories": "Kategoritë kryesore",
+    "allProducts": "Të gjitha produktet",
+    "lastUpdated": "Përditësuar më {date}",
+    "notFound": "Dyqani nuk u gjet."
+  },
+  "shops": { "title": "Të gjitha dyqanet", "subtitle": "{count} dyqane online që dërgojnë në Shqipëri" },
+  "category": { "subcategories": "Nënkategoritë", "other": "Të tjera", "shopsInCategory": "Dyqanet në këtë kategori" },
+  "countries": { "AL": "Shqipëri", "XK": "Kosovë", "MK": "Maqedoni e Veriut", "ME": "Mal i Zi" },
+  "suggest": {
+    "title": "Sugjero një dyqan",
+    "intro": "Njeh një dyqan online shqiptar që mungon këtu? Na trego dhe do ta shqyrtojmë.",
+    "url": "Adresa e dyqanit (URL)",
+    "name": "Emri i dyqanit (opsional)",
+    "note": "Shënim (opsional)",
+    "submit": "Dërgo sugjerimin",
+    "thanks": "Faleminderit! Do ta shqyrtojmë së shpejti.",
+    "invalid": "Shkruaj një adresë të vlefshme, p.sh. https://dyqani.al",
+    "criteria": "Pranojmë dyqane online në gjuhën shqipe që dërgojnë në Shqipëri (nga Shqipëria, Kosova, Maqedonia e Veriut ose Mali i Zi)."
+  },
+  "about": {
+    "title": "Rreth nesh",
+    "body1": "Dyqane Shqip mbledh produktet e dyqaneve online shqiptare në një vend, që t'i gjesh më lehtë. Ne nuk shesim asgjë: çdo produkt të çon direkt te dyqani ku e gjetëm.",
+    "body2": "Të dhënat (emri, çmimi, fotoja dhe lidhja) përditësohen automatikisht çdo ditë. Çmimet në valuta të tjera shfaqen edhe në lekë me kursin e përafërt.",
+    "botTitle": "Për pronarët e dyqaneve",
+    "bot": "Roboti ynë (AlbShopBot) respekton robots.txt dhe bën kërkesa të ngadalta. Nëse dëshironi që dyqani juaj të hiqet ose të përditësohet, na kontaktoni dhe do ta bëjmë menjëherë."
+  },
+  "footer": { "disclaimer": "Çmimet dhe disponueshmëria mund të ndryshojnë. Kontrolloni gjithmonë te dyqani." },
+  "notFound": { "title": "Faqja nuk u gjet", "back": "Kthehu në ballinë" }
+}

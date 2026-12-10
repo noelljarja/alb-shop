@@ -1,0 +1,362 @@
+[
+  {
+    "name": "1Euro Store",
+    "url": "https://1euro.store",
+    "country": "XK"
+  },
+  {
+    "name": "Adrion",
+    "url": "https://adrionltd.com",
+    "country": "AL"
+  },
+  {
+    "name": "Albas",
+    "url": "https://albas.al",
+    "country": "AL"
+  },
+  {
+    "name": "Alexandra Organic",
+    "url": "https://alexandraorganic.al",
+    "country": "AL"
+  },
+  {
+    "name": "Alo Mobile",
+    "url": "https://alomobile.al",
+    "country": "AL"
+  },
+  {
+    "name": "Ami's Beauty",
+    "url": "https://amisbeauty.al",
+    "country": "AL"
+  },
+  {
+    "name": "Atra",
+    "url": "https://atra.al",
+    "country": "AL"
+  },
+  {
+    "name": "AurisMall",
+    "url": "https://aurismall.com",
+    "country": "XK"
+  },
+  {
+    "name": "AutoEno",
+    "url": "https://autoeno.al",
+    "country": "AL"
+  },
+  {
+    "name": "BAUMARKET",
+    "url": "https://baumarket.al",
+    "country": "AL"
+  },
+  {
+    "name": "Big Market Citypark",
+    "url": "https://bigmarketcitypark.com",
+    "country": "AL"
+  },
+  {
+    "name": "Bio Style",
+    "url": "https://biostyle.al",
+    "country": "AL"
+  },
+  {
+    "name": "Blankie",
+    "url": "https://www.blankie.me",
+    "country": "AL"
+  },
+  {
+    "name": "Blejeseshkoj",
+    "url": "https://blejeseshkoj.com",
+    "country": "XK"
+  },
+  {
+    "name": "Botimet Toena",
+    "url": "https://toena.al",
+    "country": "AL"
+  },
+  {
+    "name": "Bufalo",
+    "url": "https://bufalo.al",
+    "country": "AL",
+    "featured": true
+  },
+  {
+    "name": "Bukinist",
+    "url": "https://bukinist.al",
+    "country": "AL"
+  },
+  {
+    "name": "Buzi Store",
+    "url": "https://buzistore.com",
+    "country": "AL"
+  },
+  {
+    "name": "Conad Albania",
+    "url": "https://www.conadalbania.al",
+    "country": "AL"
+  },
+  {
+    "name": "Delimano",
+    "url": "https://www.delimano.al",
+    "country": "AL"
+  },
+  {
+    "name": "Dormeo",
+    "url": "https://www.dormeo.al",
+    "country": "AL"
+  },
+  {
+    "name": "Enzo Attini",
+    "url": "https://enzoattini.al",
+    "country": "AL"
+  },
+  {
+    "name": "Euro1",
+    "url": "https://euro1.al",
+    "country": "AL"
+  },
+  {
+    "name": "Farmaci Internacional",
+    "url": "https://farmaciinternacional.com",
+    "country": "AL"
+  },
+  {
+    "name": "Farmaci Premium",
+    "url": "https://farmacipremium.com",
+    "country": "AL"
+  },
+  {
+    "name": "Farmavitta",
+    "url": "https://farmavitta.al",
+    "country": "AL"
+  },
+  {
+    "name": "Flutur Cosmetics",
+    "url": "https://flutur.shop",
+    "country": "XK"
+  },
+  {
+    "name": "Foleja",
+    "url": "https://www.foleja.com",
+    "country": "AL",
+    "featured": true
+  },
+  {
+    "name": "Fyella",
+    "url": "https://fyella.com",
+    "country": "XK"
+  },
+  {
+    "name": "Gjejevete.al",
+    "url": "https://gjejevete.al",
+    "country": "AL"
+  },
+  {
+    "name": "Gjirafa50",
+    "url": "https://gjirafa50.com",
+    "country": "XK",
+    "featured": true
+  },
+  {
+    "name": "GjirafaMall",
+    "url": "https://gjirafamall.com",
+    "country": "XK"
+  },
+  {
+    "name": "Halsa",
+    "url": "https://halsa.al",
+    "country": "AL"
+  },
+  {
+    "name": "Hanna Instruments",
+    "url": "https://www.hannainstruments.al",
+    "country": "AL"
+  },
+  {
+    "name": "Herbal Line Albania",
+    "url": "https://herballine.al",
+    "country": "AL"
+  },
+  {
+    "name": "Hotiç Kosova",
+    "url": "https://hotickosova.com",
+    "country": "XK"
+  },
+  {
+    "name": "Husse",
+    "url": "https://www.husse.al",
+    "country": "AL"
+  },
+  {
+    "name": "InaEssentials Albania",
+    "url": "https://inaessentials.al",
+    "country": "AL"
+  },
+  {
+    "name": "Indrit Gjuzi Shop",
+    "url": "https://indritgjuzishop.com",
+    "country": "AL"
+  },
+  {
+    "name": "iStore Albania",
+    "url": "https://istore.al",
+    "country": "AL"
+  },
+  {
+    "name": "Jumbo",
+    "url": "https://jumbo.al",
+    "country": "AL",
+    "featured": true
+  },
+  {
+    "name": "Label NUE",
+    "url": "https://labelnue.com",
+    "country": "XK"
+  },
+  {
+    "name": "LC Waikiki",
+    "url": "https://www.lcwaikiki.al",
+    "country": "AL"
+  },
+  {
+    "name": "Magic Store Official",
+    "url": "https://magicstoreofficial.com",
+    "country": "AL"
+  },
+  {
+    "name": "Mapo City",
+    "url": "https://mapocity.al",
+    "country": "AL"
+  },
+  {
+    "name": "Mari",
+    "url": "https://mari.al",
+    "country": "AL"
+  },
+  {
+    "name": "Megatek",
+    "url": "https://www.megateksa.com",
+    "country": "AL",
+    "featured": true
+  },
+  {
+    "name": "Neptun",
+    "url": "https://neptun.al",
+    "country": "AL",
+    "featured": true
+  },
+  {
+    "name": "NOVA HOME",
+    "url": "https://novahome.al",
+    "country": "AL"
+  },
+  {
+    "name": "Olive Korean",
+    "url": "https://olivekorean.com",
+    "country": "AL"
+  },
+  {
+    "name": "Onufri",
+    "url": "https://onufri.com",
+    "country": "AL"
+  },
+  {
+    "name": "Optika Shqiptaro-Gjermane",
+    "url": "https://optikashqiptarogjermane.al",
+    "country": "AL"
+  },
+  {
+    "name": "Planet Computers",
+    "url": "https://www.planetcomputers.al",
+    "country": "AL",
+    "featured": true
+  },
+  {
+    "name": "Qkajo",
+    "url": "https://qkajo.shop",
+    "country": "XK"
+  },
+  {
+    "name": "ReiFood",
+    "url": "https://reifood.al",
+    "country": "AL"
+  },
+  {
+    "name": "Rovus",
+    "url": "https://www.rovus-ks.com",
+    "country": "XK"
+  },
+  {
+    "name": "Sagema",
+    "url": "https://sagema.al",
+    "country": "AL"
+  },
+  {
+    "name": "Shpiragu Group",
+    "url": "https://shpiragu.al",
+    "country": "AL"
+  },
+  {
+    "name": "Shpresa",
+    "url": "https://shpresa.al",
+    "country": "AL",
+    "featured": true
+  },
+  {
+    "name": "Shtëpia e Librit",
+    "url": "https://www.shtepiaelibrit.com",
+    "country": "AL"
+  },
+  {
+    "name": "Shtepia Ideale",
+    "url": "https://shtepiaideale.al",
+    "country": "AL"
+  },
+  {
+    "name": "Sirena",
+    "url": "https://sirena.al",
+    "country": "AL"
+  },
+  {
+    "name": "Spar",
+    "url": "https://shop.spar.al",
+    "country": "AL",
+    "featured": true
+  },
+  {
+    "name": "Sport Vision",
+    "url": "https://www.sportvision.al",
+    "country": "AL",
+    "featured": true
+  },
+  {
+    "name": "Top Shop",
+    "url": "https://www.topshop.al",
+    "country": "AL"
+  },
+  {
+    "name": "TreguShqip",
+    "url": "https://tregushqip.com",
+    "country": "XK"
+  },
+  {
+    "name": "Tufina.al",
+    "url": "https://tufina.al",
+    "country": "AL"
+  },
+  {
+    "name": "V.King Store",
+    "url": "https://vking.al",
+    "country": "AL"
+  },
+  {
+    "name": "Vitafit",
+    "url": "https://vitafit-ks.com",
+    "country": "XK"
+  },
+  {
+    "name": "Whisbear",
+    "url": "https://whisbear.al",
+    "country": "AL"
+  }
+]

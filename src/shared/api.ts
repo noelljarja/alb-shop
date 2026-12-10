@@ -1,0 +1,95 @@
+/** Zod schemas for the worker API. Used by the route handlers (validation) and the worker (types). */
+import { z } from "zod";
+
+export const categorySchema = z.object({
+  externalId: z.string().min(1).max(191),
+  name: z.string().min(1).max(255),
+  path: z.string().max(1000).optional(),
+  url: z.string().max(1000).optional(),
+});
+
+export const productSchema = z.object({
+  externalId: z.string().min(1).max(191),
+  name: z.string().min(1).max(500),
+  url: z.string().url().max(1000),
+  imageUrl: z.string().max(1000).nullish(),
+  price: z.number().nonnegative().nullish(),
+  salePrice: z.number().nonnegative().nullish(),
+  currency: z.string().length(3).nullish(),
+  inStock: z.boolean().optional(),
+  brand: z.string().max(150).nullish(),
+  description: z.string().max(2000).nullish(),
+  category: categorySchema.nullish(),
+});
+
+export const cursorSchema = z
+  .object({
+    page: z.number().int().optional(),
+    offset: z.number().int().optional(),
+    listingIndex: z.number().int().optional(),
+    nextUrl: z.string().nullish(),
+    passRunId: z.string().optional(),
+    seen: z.number().int().optional(),
+  })
+  .nullable();
+
+export const claimRequest = z.object({
+  runId: z.string().min(1).max(64),
+  limit: z.number().int().min(1).max(20).default(1),
+  shopId: z.number().int().optional(),
+  githubRunUrl: z.string().max(500).optional(),
+  /** Whether this worker can run a headless browser */
+  browser: z.boolean().default(true),
+});
+
+export const productsRequest = z.object({
+  shopId: z.number().int(),
+  runId: z.string().min(1).max(64),
+  products: z.array(productSchema).max(250),
+  cursor: cursorSchema,
+  pages: z.number().int().default(1),
+});
+
+export const finishRequest = z.object({
+  shopId: z.number().int(),
+  runId: z.string().min(1).max(64),
+  /** complete = a full pass over the catalogue finished, so unseen products can be deactivated */
+  complete: z.boolean(),
+  status: z.enum(["success", "partial", "error"]),
+  error: z.string().max(4000).optional(),
+  /** Set by detection when the shop turned out to need a browser */
+  needsBrowser: z.boolean().optional(),
+});
+
+export const shopInfoRequest = z.object({
+  shopId: z.number().int(),
+  runId: z.string().min(1).max(64),
+  platform: z.enum(["woocommerce", "shopify", "prestashop", "opencart", "magento", "generic", "custom", "browser"]),
+  needsBrowser: z.boolean(),
+  logoUrl: z.string().max(1000).nullish(),
+  currency: z.string().length(3).optional(),
+  country: z.enum(["AL", "XK", "MK", "ME"]).optional(),
+  languageScore: z.number().int().optional(),
+});
+
+export const candidateSchema = z.object({
+  url: z.string().url(),
+  name: z.string().max(200).nullish(),
+  foundVia: z.string().max(100),
+  detectedPlatform: z.string().max(30).nullish(),
+  country: z.string().length(2).nullish(),
+  languageScore: z.number().int().nullish(),
+  signals: z.record(z.string(), z.unknown()).optional(),
+  score: z.number().int(),
+  /** Below-threshold sites are stored as rejected (with a note) so discovery does not re-check them daily. */
+  status: z.enum(["pending", "rejected"]).default("pending"),
+  notes: z.string().max(500).nullish(),
+});
+
+export const candidatesRequest = z.object({ candidates: z.array(candidateSchema).max(200) });
+
+export type ClaimRequest = z.input<typeof claimRequest>;
+export type ProductsRequest = z.input<typeof productsRequest>;
+export type FinishRequest = z.input<typeof finishRequest>;
+export type ShopInfoRequest = z.input<typeof shopInfoRequest>;
+export type CandidateInput = z.input<typeof candidateSchema>;

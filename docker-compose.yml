@@ -1,0 +1,15 @@
+# Local development database only. Production uses Hostinger's MySQL.
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: albshop
+      MYSQL_USER: albshop
+      MYSQL_PASSWORD: albshop
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci", "--innodb-ft-min-token-size=2", "--mysql-native-password=ON"]
+    ports: ["3307:3306"]
+    volumes: ["mysql-data:/var/lib/mysql", "./docker/init.sql:/docker-entrypoint-initdb.d/init.sql:ro"]
+volumes:
+  mysql-data:

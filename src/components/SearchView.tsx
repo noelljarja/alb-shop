@@ -1,0 +1,215 @@
+import { getLocale, getTranslations } from "next-intl/server";
+import { getPathname } from "@/i18n/navigation";
+import { getCategoryTree, searchProducts, type Country, type SearchParams } from "@/lib/queries";
+import { catName, formatNumber, qs } from "@/lib/format";
+import { ProductGrid } from "./ProductCard";
+import { AutoSubmitSelect } from "./AutoSubmit";
+
+type Raw = Record<string, string | string[] | undefined>;
+const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+const num = (v: string | undefined) => (v && /^\d+(\.\d+)?$/.test(v) ? Number(v) : undefined);
+const COUNTRIES = ["AL", "XK", "MK", "ME"] as const;
+const SORTS = ["relevance", "newest", "price_asc", "price_desc", "popular"] as const;
+
+export function parseSearchParams(raw: Raw): SearchParams {
+  const country = first(raw.country)?.toUpperCase();
+  const sort = first(raw.sort);
+  return {
+    q: first(raw.q)?.trim().slice(0, 120) || undefined,
+    category: first(raw.category) || undefined,
+    shop: first(raw.shop) || undefined,
+    country: COUNTRIES.includes(country as Country) ? (country as Country) : undefined,
+    minPrice: num(first(raw.min)),
+    maxPrice: num(first(raw.max)),
+    inStock: first(raw.stock) === "1",
+    onSale: first(raw.sale) === "1",
+    sort: SORTS.includes(sort as (typeof SORTS)[number]) ? (sort as SearchParams["sort"]) : undefined,
+    page: num(first(raw.page)),
+  };
+}
+
+/**
+ * Search results with filters. `path` is the page's own path ("/search", "/category/x", "/shop/y");
+ * `fixed` holds the filter implied by the path, which is not shown as a filter.
+ */
+export async function SearchView({ raw, path, fixed = {} }: { raw: Raw; path: string; fixed?: Partial<SearchParams> }) {
+  const t = await getTranslations();
+  const locale = await getLocale();
+  const params = { ...parseSearchParams(raw), ...fixed };
+  const [result, tree] = await Promise.all([searchProducts(params), getCategoryTree()]);
+  const pages = Math.max(1, Math.ceil(result.total / result.pageSize));
+  const action = getPathname({ href: path, locale });
+
+  // Current query without fixed params, for links.
+  const current = {
+    q: params.q,
+    category: fixed.category ? undefined : params.category,
+    shop: fixed.shop ? undefined : params.shop,
+    country: params.country,
+    min: params.minPrice,
+    max: params.maxPrice,
+    stock: params.inStock,
+    sale: params.onSale,
+    sort: raw.sort ? params.sort : undefined,
+  };
+  const href = (over: Record<string, string | number | boolean | undefined>) => action + qs({ ...current, ...over, page: over.page });
+
+  // Roll category facet counts up to top-level categories.
+  const topCounts = new Map<number, number>();
+  for (const f of result.facets.categories) {
+    const c = tree.byId.get(f.id);
+    if (!c) continue;
+    const topId = c.parentId ?? c.id;
+    topCounts.set(topId, (topCounts.get(topId) ?? 0) + f.count);
+  }
+  const selectedCat = params.category ? [...tree.byId.values()].find((c) => c.slug === params.category) : undefined;
+  const subFacets = selectedCat
+    ? result.facets.categories
+        .map((f) => ({ ...f, c: tree.byId.get(f.id) }))
+        .filter((f) => f.c && f.c.parentId === (selectedCat.parentId ?? selectedCat.id))
+    : [];
+
+  return (
+    <div className="flex flex-col gap-6 lg:flex-row">
+      <aside className="w-full shrink-0 lg:w-64">
+        <form action={action} method="get" className="space-y-5 rounded-xl border border-stone-200 bg-white p-4 text-sm">
+          {params.q && <input type="hidden" name="q" value={params.q} />}
+          {current.category && <input type="hidden" name="category" value={current.category} />}
+          {current.shop && <input type="hidden" name="shop" value={current.shop} />}
+          {current.sort && <input type="hidden" name="sort" value={current.sort} />}
+          <h2 className="font-semibold text-stone-800">{t("search.filters")}</h2>
+
+          {!fixed.category && (
+            <div>
+              <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-stone-500">{t("search.category")}</h3>
+              <ul className="space-y-0.5">
+                <li>
+                  <a href={href({ category: undefined })} className={`block rounded px-2 py-1 hover:bg-stone-100 ${!params.category ? "font-semibold text-red-700" : ""}`}>
+                    {t("search.allCategories")}
+                  </a>
+                </li>
+                {tree.top
+                  .filter((c) => topCounts.get(c.id))
+                  .sort((a, b) => (topCounts.get(b.id) ?? 0) - (topCounts.get(a.id) ?? 0))
+                  .map((c) => (
+                    <li key={c.id}>
+                      <a
+                        href={href({ category: c.slug })}
+                        className={`flex justify-between rounded px-2 py-1 hover:bg-stone-100 ${params.category === c.slug ? "font-semibold text-red-700" : ""}`}
+                      >
+                        <span>{c.icon} {catName(c, locale)}</span>
+                        <span className="text-stone-400">{formatNumber(topCounts.get(c.id)!, locale)}</span>
+                      </a>
+                      {selectedCat && (selectedCat.id === c.id || selectedCat.parentId === c.id) && subFacets.length > 0 && (
+                        <ul className="ml-4 border-l border-stone-200 pl-2">
+                          {subFacets.map((f) => (
+                            <li key={f.id}>
+                              <a href={href({ category: f.c!.slug })} className={`flex justify-between rounded px-2 py-0.5 hover:bg-stone-100 ${params.category === f.c!.slug ? "font-semibold text-red-700" : ""}`}>
+                                <span>{catName(f.c!, locale)}</span>
+                                <span className="text-stone-400">{formatNumber(f.count, locale)}</span>
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </li>
+                  ))}
+              </ul>
+            </div>
+          )}
+
+          {!fixed.shop && result.facets.shops.length > 0 && (
+            <div>
+              <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-stone-500">{t("search.shop")}</h3>
+              <ul className="max-h-64 space-y-0.5 overflow-y-auto">
+                <li>
+                  <a href={href({ shop: undefined })} className={`block rounded px-2 py-1 hover:bg-stone-100 ${!params.shop ? "font-semibold text-red-700" : ""}`}>
+                    {t("search.allShops")}
+                  </a>
+                </li>
+                {result.facets.shops.map((s) => (
+                  <li key={s.id}>
+                    <a href={href({ shop: s.slug })} className={`flex justify-between gap-2 rounded px-2 py-1 hover:bg-stone-100 ${params.shop === s.slug ? "font-semibold text-red-700" : ""}`}>
+                      <span className="truncate">{s.name}</span>
+                      <span className="text-stone-400">{formatNumber(s.count, locale)}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <label className="block">
+            <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-stone-500">{t("search.country")}</span>
+            <select name="country" defaultValue={params.country ?? ""} className="w-full rounded-md border border-stone-300 px-2 py-1.5">
+              <option value="">{t("search.allCountries")}</option>
+              {COUNTRIES.map((c) => (
+                <option key={c} value={c}>{t(`countries.${c}`)}</option>
+              ))}
+            </select>
+          </label>
+
+          <div>
+            <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-stone-500">{t("search.price")}</span>
+            <div className="flex gap-2">
+              <input name="min" inputMode="numeric" defaultValue={params.minPrice} placeholder={t("search.min")} className="w-full rounded-md border border-stone-300 px-2 py-1.5" />
+              <input name="max" inputMode="numeric" defaultValue={params.maxPrice} placeholder={t("search.max")} className="w-full rounded-md border border-stone-300 px-2 py-1.5" />
+            </div>
+          </div>
+
+          <label className="flex items-center gap-2">
+            <input type="checkbox" name="stock" value="1" defaultChecked={params.inStock} className="accent-red-600" /> {t("search.inStock")}
+          </label>
+          <label className="flex items-center gap-2">
+            <input type="checkbox" name="sale" value="1" defaultChecked={params.onSale} className="accent-red-600" /> {t("search.onSale")}
+          </label>
+
+          <div className="flex items-center gap-3">
+            <button type="submit" className="rounded-md bg-stone-900 px-3 py-1.5 font-medium text-white hover:bg-stone-700">{t("search.apply")}</button>
+            <a href={action + qs({ q: params.q })} className="text-stone-500 hover:text-red-700">{t("search.clear")}</a>
+          </div>
+        </form>
+      </aside>
+
+      <section className="min-w-0 flex-1">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-stone-600">
+            {params.q && <span className="font-medium text-stone-800">{t("search.resultsFor", { q: params.q })} · </span>}
+            {t("search.results", { count: result.total })}
+          </p>
+          <form action={action} method="get" className="flex items-center gap-2 text-sm">
+            {Object.entries({ ...current, sort: undefined }).map(([k, v]) =>
+              v === undefined || v === false || v === "" ? null : <input key={k} type="hidden" name={k} value={v === true ? "1" : String(v)} />,
+            )}
+            <label htmlFor="sort" className="text-stone-500">{t("search.sort")}</label>
+            <AutoSubmitSelect id="sort" name="sort" defaultValue={params.sort ?? (params.q ? "relevance" : "newest")} className="rounded-md border border-stone-300 bg-white px-2 py-1.5">
+              {params.q && <option value="relevance">{t("search.sortRelevance")}</option>}
+              <option value="newest">{t("search.sortNewest")}</option>
+              <option value="price_asc">{t("search.sortPriceAsc")}</option>
+              <option value="price_desc">{t("search.sortPriceDesc")}</option>
+              <option value="popular">{t("search.sortPopular")}</option>
+            </AutoSubmitSelect>
+            <noscript><button type="submit">{t("search.apply")}</button></noscript>
+          </form>
+        </div>
+
+        {result.items.length ? (
+          <ProductGrid items={result.items} showShop={!fixed.shop} />
+        ) : (
+          <div className="rounded-xl border border-dashed border-stone-300 bg-white p-10 text-center">
+            <p className="font-medium text-stone-700">{t("search.noResults")}</p>
+            <p className="mt-1 text-sm text-stone-500">{t("search.noResultsHint")}</p>
+          </div>
+        )}
+
+        {pages > 1 && (
+          <nav className="mt-8 flex items-center justify-center gap-4 text-sm">
+            {result.page > 1 ? <a href={href({ page: result.page - 1 })} className="rounded-md border border-stone-300 bg-white px-3 py-1.5 hover:border-red-400">{t("search.prev")}</a> : <span />}
+            <span className="text-stone-500">{t("search.page", { page: result.page, pages })}</span>
+            {result.page < pages ? <a href={href({ page: result.page + 1 })} className="rounded-md border border-stone-300 bg-white px-3 py-1.5 hover:border-red-400">{t("search.next")}</a> : <span />}
+          </nav>
+        )}
+      </section>
+    </div>
+  );
+}

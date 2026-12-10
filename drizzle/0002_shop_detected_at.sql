@@ -1,0 +1,1 @@
+ALTER TABLE `shops` ADD `detected_at` datetime;

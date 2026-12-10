@@ -1,0 +1,30 @@
+{
+  "_comment": "Inputs for worker/discover.ts. 'pages' are directory/listing pages whose outbound links are mined for shops. 'queries' go to the Brave Search API when BRAVE_SEARCH_KEY is set; a few are used per run, rotating daily.",
+  "pages": [],
+  "queries": [
+    "dyqan online Shqipëri",
+    "blej online Tiranë",
+    "dyqan online Kosovë",
+    "dyqan online Prishtinë",
+    "shto në shportë transport falas",
+    "porosit online dërgesë në gjithë Shqipërinë",
+    "dyqan online rroba femra",
+    "dyqan online këpucë",
+    "dyqan online kozmetikë",
+    "dyqan online elektronikë Shqipëri",
+    "dyqan online lodra për fëmijë",
+    "dyqan online mobilje",
+    "dyqan online libra shqip",
+    "dyqan online produkte bio",
+    "dyqan online aksesorë telefoni",
+    "farmaci online Shqipëri",
+    "dyqan online orë dhe bizhuteri",
+    "dyqan online pajisje sportive",
+    "dyqan online artikuj shtëpiake",
+    "dyqan online Shkup shqip",
+    "dyqan online Ulqin",
+    "supermarket online Tiranë",
+    "dyqan online pjesë këmbimi makinash",
+    "dyqan online parfume origjinale"
+  ]
+}

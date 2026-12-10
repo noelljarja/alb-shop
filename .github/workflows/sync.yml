@@ -1,0 +1,59 @@
+# Scrapes shops that are due and pushes products to the website's worker API.
+# Shards claim shops through the API (leases), so they never work on the same shop.
+# Shard 4 also runs a headless browser for shops that need JavaScript rendering.
+name: Sync shops
+
+on:
+  schedule:
+    - cron: "17 */2 * * *" # every 2 hours (GitHub may start scheduled runs a few minutes late)
+  workflow_dispatch:
+    inputs:
+      shop_id:
+        description: "Sync only this shop id (empty = all due shops)"
+        required: false
+        default: ""
+
+# One scheduled sync at a time; a manual single-shop run gets its own group so it starts right away.
+concurrency:
+  group: sync-${{ inputs.shop_id || 'all' }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(inputs.shop_id && '[4]' || '[1,2,3,4]') }}
+    env:
+      WORKER_API_URL: ${{ secrets.WORKER_API_URL }}
+      WORKER_TOKEN: ${{ secrets.WORKER_TOKEN }}
+      SHARD: ${{ matrix.shard }}
+      SHOP_ID: ${{ inputs.shop_id }}
+      BROWSER: ${{ matrix.shard == 4 && '1' || '0' }}
+      TIME_BUDGET_MIN: "100"
+      PER_SHOP_MIN: "40"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+
+      - name: Cache Chromium
+        if: env.BROWSER == '1'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: chromium-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install Chromium
+        if: env.BROWSER == '1'
+        run: npx playwright-core install --with-deps chromium
+
+      - name: Sync
+        run: npx tsx worker/sync.ts

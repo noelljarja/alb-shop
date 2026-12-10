@@ -1,0 +1,153 @@
+[
+  {
+    "slug": "electronics", "nameSq": "Elektronikë", "nameEn": "Electronics", "icon": "📱",
+    "keywords": ["elektronik", "electronic", "teknologji", "technology", "tech"],
+    "children": [
+      { "slug": "phones-tablets", "nameSq": "Celularë & Tablet", "nameEn": "Phones & Tablets", "keywords": ["celular", "telefon", "smartphone", "phone", "mobile", "iphone", "samsung galaxy", "tablet", "ipad"] },
+      { "slug": "computers", "nameSq": "Kompjuterë & Laptopë", "nameEn": "Computers & Laptops", "keywords": ["kompjuter", "computer", "laptop", "notebook", "desktop", "pc", "monitor", "printer", "komponent", "component", "hard disk", "ssd", "ram", "tastier", "keyboard", "maus", "mouse", "networking", "rrjet", "router"] },
+      { "slug": "tv-audio", "nameSq": "TV & Audio", "nameEn": "TV & Audio", "keywords": ["televizor", "tv", "smart tv", "audio", "kufje", "headphone", "earbuds", "altoparlant", "speaker", "soundbar", "home cinema"] },
+      { "slug": "photo-video", "nameSq": "Foto & Video", "nameEn": "Photo & Video", "keywords": ["kamera", "camera", "aparat fotografik", "foto", "photo", "dron", "drone", "gopro", "objektiv", "lens"] },
+      { "slug": "gaming", "nameSq": "Gaming & Konsola", "nameEn": "Gaming & Consoles", "keywords": ["gaming", "lojera", "lojra video", "video game", "playstation", "ps5", "ps4", "xbox", "nintendo", "konsol", "console", "joystick", "controller"] },
+      { "slug": "wearables", "nameSq": "Ora inteligjente", "nameEn": "Smartwatches & Wearables", "keywords": ["smartwatch", "ore inteligjente", "ora inteligjente", "smart watch", "wearable", "fitness tracker", "smartband"] },
+      { "slug": "electronics-accessories", "nameSq": "Aksesorë elektronikë", "nameEn": "Electronics Accessories", "keywords": ["aksesore telefon", "aksesore celular", "karikues", "charger", "kabell", "cable", "powerbank", "power bank", "kapak", "case", "mbrojtese ekrani", "screen protector", "memorie", "memory card", "usb"] },
+      { "slug": "smart-home", "nameSq": "Shtëpi inteligjente", "nameEn": "Smart Home", "keywords": ["smart home", "shtepi inteligjente", "kamera sigurie", "security camera", "alarm", "smart plug"] }
+    ]
+  },
+  {
+    "slug": "appliances", "nameSq": "Pajisje shtëpiake", "nameEn": "Home Appliances", "icon": "🧺",
+    "keywords": ["pajisje shtepiake", "elektroshtepiake", "appliance", "electrodomestic"],
+    "children": [
+      { "slug": "large-appliances", "nameSq": "Pajisje të mëdha", "nameEn": "Large Appliances", "keywords": ["frigorifer", "fridge", "refrigerator", "lavatrice", "washing machine", "tharese", "dryer", "pjatalarese", "dishwasher", "furre", "oven", "sobe", "cooker", "ngrires", "freezer", "aspirator"] },
+      { "slug": "small-appliances", "nameSq": "Pajisje të vogla", "nameEn": "Small Appliances", "keywords": ["fshese elektrike", "vacuum", "mikser", "mixer", "blender", "makine kafeje", "coffee machine", "espresso", "toster", "toaster", "hekur", "iron", "airfryer", "air fryer", "frutiere", "kettle", "ibrik", "mikrovale", "microwave", "robot kuzhine"] },
+      { "slug": "climate", "nameSq": "Kondicionerë & Ngrohje", "nameEn": "Heating & Cooling", "keywords": ["kondicioner", "air conditioner", "klima", "ngrohes", "heater", "ngrohje", "heating", "ventilator", "fan", "kaldaje", "boiler", "bojler", "pastrues ajri", "air purifier", "dehumidifier"] }
+    ]
+  },
+  {
+    "slug": "fashion", "nameSq": "Veshje & Modë", "nameEn": "Fashion", "icon": "👗",
+    "keywords": ["veshje", "mode", "fashion", "clothing", "apparel"],
+    "children": [
+      { "slug": "womens-clothing", "nameSq": "Veshje për femra", "nameEn": "Women's Clothing", "keywords": ["femra", "grua", "women", "woman", "ladies", "fustan", "dress", "fund", "skirt", "bluze", "blouse", "xhaketa femra"] },
+      { "slug": "mens-clothing", "nameSq": "Veshje për meshkuj", "nameEn": "Men's Clothing", "keywords": ["meshkuj", "burra", "men", "man", "kemishe", "shirt", "kostum", "suit", "xhinse", "jeans", "pantallona", "trousers", "bluze meshkuj"] },
+      { "slug": "shoes", "nameSq": "Këpucë", "nameEn": "Shoes", "keywords": ["kepuc", "shoe", "atlete", "sneaker", "cizme", "boots", "sandale", "sandal", "papuce", "slipper", "footwear"] },
+      { "slug": "bags-accessories", "nameSq": "Çanta & Aksesorë", "nameEn": "Bags & Accessories", "keywords": ["canta", "bag", "handbag", "kurriz", "backpack", "portofol", "wallet", "valixhe", "luggage", "rrip", "belt", "syze", "sunglasses", "kapele", "hat", "shall", "scarf"] },
+      { "slug": "jewelry-watches", "nameSq": "Bizhuteri & Ora", "nameEn": "Jewelry & Watches", "keywords": ["bizhuteri", "jewelry", "jewellery", "unaze", "ring", "varese", "necklace", "byzylyk", "bracelet", "vathe", "earring", "ore dore", "watch", "ora"] },
+      { "slug": "underwear", "nameSq": "Të brendshme & Pizhama", "nameEn": "Underwear & Nightwear", "keywords": ["te brendshme", "underwear", "lingerie", "pizhame", "pyjama", "corape", "socks", "kostum banje", "swimwear", "bikini"] }
+    ]
+  },
+  {
+    "slug": "kids-baby", "nameSq": "Fëmijë & Bebe", "nameEn": "Kids & Baby", "icon": "🧸",
+    "keywords": ["femije", "femij", "kids", "children", "bebe", "baby", "foshnj"],
+    "children": [
+      { "slug": "toys", "nameSq": "Lodra", "nameEn": "Toys", "keywords": ["lodra", "loder", "toy", "lego", "kukull", "doll", "puzzle", "enigme", "lojera tavoline", "board game"] },
+      { "slug": "baby-care", "nameSq": "Kujdesi për bebe", "nameEn": "Baby Care", "keywords": ["pelena", "diaper", "qumesht per bebe", "formula", "biberon", "bottle", "thithke", "pacifier", "kujdes bebe"] },
+      { "slug": "kids-clothing", "nameSq": "Veshje për fëmijë", "nameEn": "Kids' Clothing", "keywords": ["@veshje", "@clothing", "@kepuc", "@shoes", "veshje femije", "veshje per femije", "kids clothing", "veshje bebe", "baby clothing"] },
+      { "slug": "strollers-car-seats", "nameSq": "Karroca & Karrige makine", "nameEn": "Strollers & Car Seats", "keywords": ["karroce", "karroca", "stroller", "pram", "karrige makine", "car seat", "ndenjese makine"] }
+    ]
+  },
+  {
+    "slug": "beauty", "nameSq": "Bukuri & Kujdes personal", "nameEn": "Beauty & Personal Care", "icon": "💄",
+    "keywords": ["bukuri", "beauty", "kozmetik", "cosmetic", "kujdes personal", "personal care"],
+    "children": [
+      { "slug": "makeup", "nameSq": "Grim", "nameEn": "Makeup", "keywords": ["grim", "makeup", "make up", "buzekuq", "lipstick", "maskara", "mascara", "fondatin", "foundation", "pudra", "powder", "laps", "eyeliner", "manikyr", "manokyr", "llak thonjsh", "nail polish"] },
+      { "slug": "skincare", "nameSq": "Kujdes për lëkurën", "nameEn": "Skincare", "keywords": ["lekur", "skin", "skincare", "krem fytyre", "face cream", "serum", "pastrues fytyre", "cleanser", "spf", "mbrojtje dielli", "sunscreen"] },
+      { "slug": "haircare", "nameSq": "Kujdes për flokët", "nameEn": "Hair Care", "keywords": ["floke", "hair", "shampo", "shampoo", "balsam", "conditioner", "ngjyre flokesh", "hair dye", "tharese flokesh", "hair dryer", "piastra", "straightener"] },
+      { "slug": "perfumes", "nameSq": "Parfume", "nameEn": "Perfumes", "keywords": ["parfum", "perfume", "fragrance", "eau de", "kolonje", "cologne"] },
+      { "slug": "personal-hygiene", "nameSq": "Higjienë personale", "nameEn": "Personal Hygiene", "keywords": ["higjien", "hygiene", "deodorant", "sapun", "soap", "dush", "shower gel", "furce dhembesh", "toothbrush", "paste dhembesh", "toothpaste", "rroje", "shaving", "brisk", "razor"] }
+    ]
+  },
+  {
+    "slug": "health", "nameSq": "Shëndet & Farmaci", "nameEn": "Health & Pharmacy", "icon": "💊",
+    "keywords": ["shendet", "health", "farmaci", "pharmacy", "parafarmaci", "mjekesor", "medical"],
+    "children": [
+      { "slug": "supplements", "nameSq": "Suplemente & Vitamina", "nameEn": "Supplements & Vitamins", "keywords": ["suplement", "supplement", "vitamin", "minerale", "protein", "proteine", "omega", "kolagjen", "collagen"] },
+      { "slug": "medical-devices", "nameSq": "Pajisje mjekësore", "nameEn": "Medical Devices", "keywords": ["aparat tensioni", "blood pressure", "termometer", "thermometer", "glukometer", "glucometer", "inhalator", "nebulizer", "ortopedi", "orthopedic"] }
+    ]
+  },
+  {
+    "slug": "home-garden", "nameSq": "Shtëpi & Kopsht", "nameEn": "Home & Garden", "icon": "🛋️",
+    "keywords": ["shtepi", "home", "house", "kopsht", "garden"],
+    "children": [
+      { "slug": "furniture", "nameSq": "Mobilje", "nameEn": "Furniture", "keywords": ["mobilje", "furniture", "divan", "sofa", "kolltuk", "armchair", "tavoline", "table", "karrige", "chair", "krevat", "bed", "dollap", "wardrobe", "komodine", "rafte", "shelf", "dyshek", "mattress"] },
+      { "slug": "home-decor", "nameSq": "Dekor", "nameEn": "Home Decor", "keywords": ["dekor", "decor", "dekorim", "tapet", "rug", "carpet", "qilim", "pikture", "wall art", "pasqyre", "mirror", "vazo", "vase", "qiri", "candle", "perde", "curtain"] },
+      { "slug": "bedding-textiles", "nameSq": "Tekstile shtëpie", "nameEn": "Bedding & Textiles", "keywords": ["carcaf", "bedding", "bed sheet", "jastek", "pillow", "batanije", "blanket", "jorgan", "duvet", "peshqir", "towel", "tekstil"] },
+      { "slug": "kitchen-dining", "nameSq": "Kuzhinë & Enë", "nameEn": "Kitchen & Dining", "keywords": ["kuzhin", "kitchen", "ene", "cookware", "tenxhere", "pot", "tigan", "pan", "takem", "cutlery", "gota", "glass", "pjata", "plate", "servis", "thike", "knife"] },
+      { "slug": "lighting", "nameSq": "Ndriçim", "nameEn": "Lighting", "keywords": ["ndricim", "lighting", "llamba", "lamp", "llambadar", "chandelier", "led", "abazhur"] },
+      { "slug": "garden", "nameSq": "Kopsht & Ballkon", "nameEn": "Garden & Balcony", "keywords": ["kopsht", "garden", "ballkon", "balcony", "lule per kopsht", "fara", "seeds", "vazo lulesh", "plant pot", "barbeku", "bbq", "grill", "kositese", "lawn mower"] },
+      { "slug": "cleaning", "nameSq": "Pastrim & Larje", "nameEn": "Cleaning & Laundry", "keywords": ["pastrim", "cleaning", "detergjent", "detergent", "larje", "laundry", "fshese", "broom", "leter higjenike", "toilet paper"] }
+    ]
+  },
+  {
+    "slug": "tools-diy", "nameSq": "Vegla & Ndërtim", "nameEn": "Tools & DIY", "icon": "🔧",
+    "keywords": ["vegla", "tools", "ndertim", "construction", "diy", "hardware", "ferramenta"],
+    "children": [
+      { "slug": "power-tools", "nameSq": "Vegla elektrike", "nameEn": "Power Tools", "keywords": ["trapan", "drill", "flex", "grinder", "sharre", "saw", "vegla elektrike", "power tool", "kompresor", "compressor", "saldatrice", "welder"] },
+      { "slug": "hand-tools", "nameSq": "Vegla dore", "nameEn": "Hand Tools", "keywords": ["vegla dore", "hand tool", "cekic", "hammer", "kacavide", "screwdriver", "celes", "wrench", "pinca", "pliers", "kuti veglash", "toolbox"] },
+      { "slug": "electrical-plumbing", "nameSq": "Elektrike & Hidraulike", "nameEn": "Electrical & Plumbing", "keywords": ["elektrike", "electrical", "kabllo", "prize", "socket", "celes drite", "switch", "hidraulik", "plumbing", "rubinet", "faucet", "sanitari", "sanitary", "dush banje"] },
+      { "slug": "paint-building", "nameSq": "Bojëra & Materiale", "nameEn": "Paint & Building Materials", "keywords": ["boje", "paint", "llak", "varnish", "cimento", "cement", "pllaka", "tiles", "material ndertimi", "building material", "silikon"] }
+    ]
+  },
+  {
+    "slug": "sports-outdoor", "nameSq": "Sport & Natyrë", "nameEn": "Sports & Outdoor", "icon": "⚽",
+    "keywords": ["sport", "sports", "outdoor", "natyre", "aktivitet"],
+    "children": [
+      { "slug": "fitness", "nameSq": "Fitnes", "nameEn": "Fitness", "keywords": ["fitnes", "fitness", "gym", "palester", "pesha", "dumbbell", "shirit vrapimi", "treadmill", "joga", "yoga", "biciklete statike", "exercise bike"] },
+      { "slug": "cycling", "nameSq": "Biçikleta & Trotinet", "nameEn": "Bikes & Scooters", "keywords": ["bicikl", "bike", "bicycle", "trotinet", "scooter", "monopatin", "e-bike"] },
+      { "slug": "camping-outdoor", "nameSq": "Kamping & Gjueti", "nameEn": "Camping & Fishing", "keywords": ["kamping", "camping", "cader", "tent", "peshkim", "fishing", "gjueti", "hunting", "hiking", "alpinizem"] },
+      { "slug": "sportswear", "nameSq": "Veshje sportive", "nameEn": "Sportswear", "keywords": ["@veshje", "@clothing", "@kepuc", "@shoes", "veshje sportive", "sportswear", "tute", "tracksuit", "atlete vrapimi", "running shoes", "fanell", "jersey"] },
+      { "slug": "team-sports", "nameSq": "Futboll & Sporte ekipore", "nameEn": "Football & Team Sports", "keywords": ["futboll", "football", "soccer", "basketboll", "basketball", "volejboll", "volleyball", "ball", "tenis", "tennis"] }
+    ]
+  },
+  {
+    "slug": "grocery", "nameSq": "Ushqime & Pije", "nameEn": "Food & Drinks", "icon": "🛒",
+    "keywords": ["ushqim", "food", "grocery", "supermarket", "market", "pije", "drinks"],
+    "children": [
+      { "slug": "food", "nameSq": "Ushqime", "nameEn": "Food", "keywords": ["ushqim", "food", "makarona", "pasta", "oriz", "rice", "vaj ulliri", "olive oil", "djathe", "cheese", "mish", "meat", "fruta", "fruit", "perime", "vegetable", "embelsira", "sweets", "cokollat", "chocolate", "biskota"] },
+      { "slug": "drinks", "nameSq": "Pije", "nameEn": "Drinks", "keywords": ["pije", "pijet", "drink", "uje", "water", "leng", "juice", "kafe", "coffee", "caj", "tea", "pije freskuese", "soft drink"] },
+      { "slug": "alcohol", "nameSq": "Verë & Alkool", "nameEn": "Wine & Spirits", "keywords": ["vere", "verera", "wine", "raki", "birre", "beer", "uiski", "whisky", "vodka", "gin", "alkool", "alcohol", "liker", "konjak"] }
+    ]
+  },
+  {
+    "slug": "books-office", "nameSq": "Libra & Zyrë", "nameEn": "Books & Office", "icon": "📚",
+    "keywords": ["liber", "libra", "book", "zyre", "office"],
+    "children": [
+      { "slug": "books", "nameSq": "Libra", "nameEn": "Books", "keywords": ["liber", "libra", "book", "roman", "novel", "letersi", "literature", "ebook", "biografi"] },
+      { "slug": "stationery-school", "nameSq": "Kancelari & Shkollë", "nameEn": "Stationery & School", "keywords": ["kancelari", "stationery", "shkoll", "school", "fletore", "notebook paper", "stilolaps", "pen", "laps", "pencil", "cante shkolle", "school bag"] },
+      { "slug": "office-supplies", "nameSq": "Pajisje zyre", "nameEn": "Office Supplies", "keywords": ["pajisje zyre", "office supplies", "leter printeri", "printer paper", "toner", "boje printeri", "ink", "karrige zyre", "office chair"] }
+    ]
+  },
+  {
+    "slug": "auto-moto", "nameSq": "Auto & Moto", "nameEn": "Auto & Moto", "icon": "🚗",
+    "keywords": ["auto", "makine", "car", "moto", "motorcycle", "automjet"],
+    "children": [
+      { "slug": "car-parts", "nameSq": "Pjesë këmbimi", "nameEn": "Car Parts", "keywords": ["pjese kembimi", "spare parts", "car parts", "filter", "fren", "brake", "bateri makine", "car battery", "vaj motori", "motor oil"] },
+      { "slug": "car-accessories", "nameSq": "Aksesorë makine", "nameEn": "Car Accessories", "keywords": ["aksesore makine", "car accessories", "mbulese", "seat cover", "kamera makine", "dash cam", "gps"] },
+      { "slug": "tires", "nameSq": "Goma", "nameEn": "Tires", "keywords": ["goma", "gome", "tire", "tyre", "rrota", "wheel", "disk rrote", "rim"] },
+      { "slug": "motorcycles", "nameSq": "Moto & Skuter", "nameEn": "Motorcycles", "keywords": ["motor", "motorcycle", "skuter", "kaske", "helmet"] }
+    ]
+  },
+  {
+    "slug": "pets", "nameSq": "Kafshë shtëpiake", "nameEn": "Pets", "icon": "🐾",
+    "keywords": ["kafshe", "pet", "qen", "dog", "mace", "cat", "zogj", "bird", "peshq akuarium", "aquarium"],
+    "children": [
+      { "slug": "pet-food", "nameSq": "Ushqim për kafshë", "nameEn": "Pet Food", "keywords": ["ushqim per qen", "ushqim per mace", "ushqim kafshesh", "pet food", "dog food", "cat food"] },
+      { "slug": "pet-supplies", "nameSq": "Aksesorë për kafshë", "nameEn": "Pet Supplies", "keywords": ["aksesore kafshesh", "pet supplies", "zinxhir", "leash", "kafaz", "cage", "rere mace", "cat litter", "lodra per qen"] }
+    ]
+  },
+  {
+    "slug": "gifts-flowers", "nameSq": "Dhurata & Lule", "nameEn": "Gifts & Flowers", "icon": "🎁",
+    "keywords": ["dhurat", "gift", "lule", "flower", "buqet", "bouquet"],
+    "children": [
+      { "slug": "flowers", "nameSq": "Lule", "nameEn": "Flowers", "keywords": ["lule", "flower", "buqet", "bouquet", "trendafil", "rose", "orkide", "orchid"] },
+      { "slug": "gifts", "nameSq": "Dhurata", "nameEn": "Gifts", "keywords": ["dhurat", "gift", "set dhurate", "gift set", "gift card", "karte dhurate", "personalizuar", "personalized"] }
+    ]
+  },
+  {
+    "slug": "hobbies", "nameSq": "Hobi & Argëtim", "nameEn": "Hobbies & Leisure", "icon": "🎸",
+    "keywords": ["hobi", "hobby", "argetim", "leisure"],
+    "children": [
+      { "slug": "musical-instruments", "nameSq": "Instrumente muzikore", "nameEn": "Musical Instruments", "keywords": ["instrument", "kitare", "guitar", "piano", "tastiere muzikore", "violine", "violin", "daulle", "drum", "mikrofon", "microphone"] },
+      { "slug": "arts-crafts", "nameSq": "Art & Punëdore", "nameEn": "Arts & Crafts", "keywords": ["art", "craft", "pikture", "painting", "kanavace", "canvas", "punedore", "handmade", "qendisje", "knitting"] },
+      { "slug": "party", "nameSq": "Festa & Ditëlindje", "nameEn": "Party Supplies", "keywords": ["feste", "party", "ditelindje", "birthday", "balona", "balloon", "dekorime feste"] }
+    ]
+  }
+]

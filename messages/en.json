@@ -1,0 +1,88 @@
+{
+  "site": {
+    "name": "Dyqane Shqip",
+    "tagline": "Search products across all Albanian online shops",
+    "description": "The search engine for online shops in Albania, Kosovo, North Macedonia and Montenegro. Find the product and buy directly from the shop."
+  },
+  "nav": { "categories": "Categories", "shops": "Shops", "suggest": "Suggest a shop", "about": "About", "language": "Shqip" },
+  "search": {
+    "placeholder": "Search products, brands, shops…",
+    "button": "Search",
+    "results": "{count, plural, one {# product} other {# products}}",
+    "resultsFor": "Results for “{q}”",
+    "noResults": "No products found.",
+    "noResultsHint": "Try other words or remove some filters.",
+    "filters": "Filters",
+    "category": "Category",
+    "allCategories": "All categories",
+    "shop": "Shop",
+    "allShops": "All shops",
+    "country": "Country",
+    "allCountries": "All countries",
+    "price": "Price (ALL)",
+    "min": "Min",
+    "max": "Max",
+    "inStock": "In stock only",
+    "onSale": "On sale only",
+    "apply": "Apply",
+    "clear": "Clear filters",
+    "sort": "Sort",
+    "sortRelevance": "Most relevant",
+    "sortNewest": "Newest",
+    "sortPriceAsc": "Price: low to high",
+    "sortPriceDesc": "Price: high to low",
+    "sortPopular": "Most clicked",
+    "prev": "← Previous",
+    "next": "Next →",
+    "page": "Page {page} of {pages}"
+  },
+  "product": {
+    "outOfStock": "Out of stock",
+    "sale": "Sale",
+    "approx": "≈ {amount}",
+    "noPrice": "See price",
+    "viewAt": "View at {shop}",
+    "foundAt": "Found at"
+  },
+  "home": {
+    "stats": "{products} products from {shops} shops",
+    "categoriesTitle": "Browse by category",
+    "shopsTitle": "Shops and what they sell",
+    "shopsSubtitle": "A quick look at what each shop offers",
+    "viewAllShops": "View all shops",
+    "filterCountry": "Country",
+    "filterCategory": "Category",
+    "all": "All"
+  },
+  "shop": {
+    "products": "{count, plural, one {# product} other {# products}}",
+    "visit": "Visit shop",
+    "topCategories": "Main categories",
+    "allProducts": "All products",
+    "lastUpdated": "Updated {date}",
+    "notFound": "Shop not found."
+  },
+  "shops": { "title": "All shops", "subtitle": "{count} online shops that deliver to Albania" },
+  "category": { "subcategories": "Subcategories", "other": "Other", "shopsInCategory": "Shops in this category" },
+  "countries": { "AL": "Albania", "XK": "Kosovo", "MK": "North Macedonia", "ME": "Montenegro" },
+  "suggest": {
+    "title": "Suggest a shop",
+    "intro": "Know an Albanian online shop that's missing here? Tell us and we'll review it.",
+    "url": "Shop address (URL)",
+    "name": "Shop name (optional)",
+    "note": "Note (optional)",
+    "submit": "Send suggestion",
+    "thanks": "Thank you! We'll review it soon.",
+    "invalid": "Enter a valid address, e.g. https://shop.al",
+    "criteria": "We list Albanian-language online shops that deliver to Albania (from Albania, Kosovo, North Macedonia or Montenegro)."
+  },
+  "about": {
+    "title": "About",
+    "body1": "Dyqane Shqip brings the products of Albanian online shops together in one place so they're easier to find. We don't sell anything: every product takes you straight to the shop where we found it.",
+    "body2": "The data (name, price, photo and link) is refreshed automatically every day. Prices in other currencies are also shown in Lek at an approximate rate.",
+    "botTitle": "For shop owners",
+    "bot": "Our crawler (AlbShopBot) respects robots.txt and makes slow requests. If you'd like your shop removed or updated, contact us and we'll do it right away."
+  },
+  "footer": { "disclaimer": "Prices and availability may change. Always check at the shop." },
+  "notFound": { "title": "Page not found", "back": "Back to home" }
+}
