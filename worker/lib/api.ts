@@ -1,5 +1,6 @@
 /** Client for the website's worker API (runs in GitHub Actions or locally). */
 import "dotenv/config";
+import { setDefaultAutoSelectFamilyAttemptTimeout } from "node:net";
 import type { CandidateInput, CategoryReviewRequest, ClaimRequest, FinishRequest, ProductsRequest, ShopInfoRequest } from "../../src/shared/api";
 import type { ClaimedShop } from "../../src/shared/types";
 
@@ -11,9 +12,32 @@ if (!TOKEN) {
   process.exit(1);
 }
 
+// Node gives each address of a host only 250 ms to connect before trying the next one, which is tight
+// for GitHub's runners in the US talking to servers in Europe. Applies to the scraper's requests too.
+setDefaultAutoSelectFamilyAttemptTimeout(4000);
+
+/** How long to keep trying while the website cannot be reached at all. */
+const UNREACHABLE_MS = Number(process.env.UNREACHABLE_SEC ?? 240) * 1000;
+const CONNECT_ERRORS = new Set([
+  "ETIMEDOUT", "ECONNREFUSED", "ENETUNREACH", "EHOSTUNREACH", "ENOTFOUND", "EAI_AGAIN", "UND_ERR_CONNECT_TIMEOUT",
+]);
+
+/** No connection to the website: the request never got there. */
+export class UnreachableError extends Error {}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+function connectErrorCode(err: unknown): string | undefined {
+  const code = ((err as { cause?: { code?: string } }).cause?.code ?? "") as string;
+  return CONNECT_ERRORS.has(code) ? code : undefined;
+}
+
 async function call<T>(method: "GET" | "POST", path: string, body?: unknown): Promise<T> {
-  let lastErr: unknown;
-  for (let attempt = 0; attempt < 4; attempt++) {
+  const startedAt = Date.now();
+  let attempt = 0;
+  let connectAttempt = 0;
+  for (;;) {
+    let lastErr: unknown;
     try {
       const res = await fetch(`${BASE}/api/worker${path}`, {
         method,
@@ -29,11 +53,21 @@ async function call<T>(method: "GET" | "POST", path: string, body?: unknown): Pr
       lastErr = err;
     } catch (err) {
       if ((err as { permanent?: boolean }).permanent) throw err;
+      const code = connectErrorCode(err);
+      if (code) {
+        const wait = Math.min(5000 * 2 ** connectAttempt++, 30_000);
+        if (Date.now() - startedAt + wait > UNREACHABLE_MS) {
+          throw new UnreachableError(`could not connect to the website after ${connectAttempt} tries (${code})`, { cause: err });
+        }
+        console.log(`No connection to the website (${code}); trying again in ${wait / 1000} s`);
+        await sleep(wait);
+        continue;
+      }
       lastErr = err;
     }
-    await new Promise((r) => setTimeout(r, 3000 * 2 ** attempt));
+    if (++attempt >= 4) throw lastErr;
+    await sleep(3000 * 2 ** (attempt - 1));
   }
-  throw lastErr;
 }
 
 export const api = {

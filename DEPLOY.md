@@ -151,6 +151,8 @@ shops takes a few runs; each run stops after about 100 minutes and the next one 
 The workflows:
 
 - `sync.yml`: every 2 hours, 4 parallel shards; shard 4 also installs Chromium for shops that need a browser.
+  A shard whose machine cannot reach the website for 4 minutes stops with a warning and leaves its shops
+  to the others; the run only fails for this when no shard gets through.
 - `discover.yml`: daily; new shops appear under **Admin → Candidates** for review. Run it by hand with
   **Also search Google through Gemini** ticked to try the Gemini search outside its weekly turn.
 - `keepalive.yml`: monthly; GitHub pauses scheduled workflows after 60 days without repository activity,

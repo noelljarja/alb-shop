@@ -5,7 +5,8 @@
  * Env: WORKER_API_URL, WORKER_TOKEN, SHARD, SHOP_ID (force one shop), TIME_BUDGET_MIN (default 300),
  *      PER_SHOP_MIN (default 45), BROWSER=1 to allow shops that need a headless browser.
  */
-import { api, githubRunUrl, runId as makeRunId } from "./lib/api";
+import { appendFileSync } from "node:fs";
+import { api, githubRunUrl, runId as makeRunId, UnreachableError } from "./lib/api";
 import { adapterFor, genericAdapter, shopifyAdapter, woocommerceAdapter, type Adapter } from "../src/scraper/adapters";
 import { detectShop } from "../src/scraper/detect";
 import { HttpClient, HttpError, httpHtmlFetcher, RobotsDisallowedError } from "../src/scraper/http";
@@ -18,6 +19,7 @@ const browserAllowed = process.env.BROWSER === "1";
 const forcedShopId = process.env.SHOP_ID ? Number(process.env.SHOP_ID) : undefined;
 const startedAt = Date.now();
 const runId = makeRunId("sync");
+let connected = false;
 
 function log(msg: string) {
   const t = ((Date.now() - startedAt) / 1000).toFixed(0).padStart(5);
@@ -131,6 +133,11 @@ async function main() {
   let count = 0;
   while (Date.now() - startedAt < budgetMs - 60_000) {
     const { shops } = await api.claim({ runId, limit: 1, shopId: forcedShopId, githubRunUrl: githubRunUrl(), browser: browserAllowed });
+    if (!connected) {
+      connected = true;
+      // sync.yml fails the run when no shard sets this.
+      if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `connected_${process.env.SHARD ?? "0"}=1\n`);
+    }
     if (!shops.length) break;
     for (const shop of shops) {
       await syncShop(shop);
@@ -146,6 +153,12 @@ async function main() {
 }
 
 main().catch((err) => {
+  // Some GitHub runners cannot reach the website while others can. Nothing was claimed yet, so the other
+  // shards take the shops; sync.yml's "check" job fails the run if no shard got through.
+  if (err instanceof UnreachableError && !connected && process.env.GITHUB_ACTIONS) {
+    console.log(`::warning title=Shard ${process.env.SHARD} skipped::${err.message}. Due shops are left for the other shards or the next run.`);
+    process.exit(0);
+  }
   console.error(err);
   process.exit(1);
 });

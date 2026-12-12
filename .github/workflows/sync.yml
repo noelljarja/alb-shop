@@ -29,6 +29,12 @@ jobs:
       fail-fast: false
       matrix:
         shard: ${{ fromJSON(inputs.shop_id && '[4]' || '[1,2,3,4]') }}
+    # Each shard sets its own output once it has reached the website; see the "check" job.
+    outputs:
+      connected_1: ${{ steps.sync.outputs.connected_1 }}
+      connected_2: ${{ steps.sync.outputs.connected_2 }}
+      connected_3: ${{ steps.sync.outputs.connected_3 }}
+      connected_4: ${{ steps.sync.outputs.connected_4 }}
     env:
       WORKER_API_URL: ${{ secrets.WORKER_API_URL }}
       WORKER_TOKEN: ${{ secrets.WORKER_TOKEN }}
@@ -53,7 +59,29 @@ jobs:
           key: chromium-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - name: Install Chromium
         if: env.BROWSER == '1'
-        run: npx playwright-core install --with-deps chromium
+        # Retried: the system packages come from mirrors that sometimes answer with an error.
+        run: |
+          for i in 1 2 3; do
+            npx playwright-core install --with-deps chromium && exit 0
+            if [ "$i" -lt 3 ]; then echo "Attempt $i failed; trying again in 30 s"; sleep 30; fi
+          done
+          exit 1
 
       - name: Sync
+        id: sync
         run: npx tsx worker/sync.ts
+
+  # A shard that cannot reach the website only warns; if none could, the site is down or misconfigured.
+  check:
+    needs: sync
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: At least one shard reached the website
+        env:
+          CONNECTED: ${{ needs.sync.outputs.connected_1 }}${{ needs.sync.outputs.connected_2 }}${{ needs.sync.outputs.connected_3 }}${{ needs.sync.outputs.connected_4 }}
+        run: |
+          if [ -z "$CONNECTED" ]; then
+            echo "::error::No shard could connect to the website. Check that it is up and that WORKER_API_URL is correct."
+            exit 1
+          fi
