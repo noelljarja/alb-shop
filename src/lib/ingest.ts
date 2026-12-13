@@ -30,7 +30,7 @@ export async function claimShops(input: ClaimInput): Promise<ClaimedShop[]> {
   } else {
     await db.execute(sql`
       UPDATE shops SET lease_until = NOW() + INTERVAL ${LEASE_MINUTES} MINUTE, lease_run_id = ${runId}
-      WHERE status = 'active' AND next_sync_at <= NOW()
+      WHERE status IN ('active', 'error') AND next_sync_at <= NOW()
         AND (lease_until IS NULL OR lease_until < NOW())
         ${browser ? sql`` : sql`AND needs_browser = 0`}
       ORDER BY next_sync_at ASC
@@ -154,7 +154,10 @@ export async function ingestProducts(input: ProductsInput) {
         noVetoTops,
       );
       const currency = (p.currency ?? shop.currency).toUpperCase();
-      const effective = p.salePrice ?? p.price ?? null;
+      // Shops use 0 for "ask us"; without a price the site shows "See price" with a link to the shop.
+      const price = p.price || null;
+      const salePrice = p.salePrice || null;
+      const effective = salePrice ?? price;
       const searchText = normalizeText([p.name, p.brand, p.category?.name].filter(Boolean).join(" "));
       return {
         shopId: shop.id,
@@ -165,8 +168,8 @@ export async function ingestProducts(input: ProductsInput) {
         descriptionShort: p.description ? stripHtml(p.description, 480) : null,
         url: p.url,
         imageUrl: p.imageUrl ?? null,
-        price: p.price ?? null,
-        salePrice: p.salePrice ?? null,
+        price,
+        salePrice,
         currency,
         priceAll: toAll(effective, currency, rates),
         inStock: p.inStock ?? true,
@@ -232,10 +235,14 @@ export async function updateShopInfo(input: z.output<typeof shopInfoRequest>) {
 export async function finishRun(input: FinishInput) {
   const shop = await assertLease(input.shopId, input.runId);
   let deactivated = 0;
+  const browserFlag = input.needsBrowser != null ? { needsBrowser: input.needsBrowser } : {};
 
   if (input.status === "error") {
     const errors = shop.consecutiveErrors + 1;
-    const backoffHours = Math.min(2 ** (errors - 1), 48);
+    // Shops that keep failing are marked "error" but still tried once a week: sites get repaired.
+    const backoffHours = errors >= 5 ? 168 : Math.min(2 ** (errors - 1), 48);
+    // After a second failure start over: the shop may have moved to another platform.
+    const startOver = errors >= 2 && !shop.adapterConfig ? { detectedAt: null, syncCursor: null, currentRunId: null } : {};
     await db
       .update(schema.shops)
       .set({
@@ -245,7 +252,8 @@ export async function finishRun(input: FinishInput) {
         nextSyncAt: sql`NOW() + INTERVAL ${backoffHours} HOUR`,
         leaseUntil: null,
         leaseRunId: null,
-        ...(input.needsBrowser != null ? { needsBrowser: input.needsBrowser } : {}),
+        ...browserFlag,
+        ...startOver,
       })
       .where(eq(schema.shops.id, shop.id));
   } else if (input.complete) {
@@ -272,15 +280,32 @@ export async function finishRun(input: FinishInput) {
         status: shop.status === "error" || shop.status === "pending" ? "active" : shop.status,
         leaseUntil: null,
         leaseRunId: null,
+        ...browserFlag,
       })
       .where(eq(schema.shops.id, shop.id));
     // Score this shop's products for the home page now instead of waiting for the daily job.
     await refreshHighlights(shop.id);
+  } else if (input.error) {
+    // Handed to a worker with a browser (now), or interrupted by the shop, e.g. rate limited (continue
+    // later from the saved cursor). Neither counts as an error, and neither clears earlier ones.
+    const handOver = input.needsBrowser === true && !shop.needsBrowser;
+    await db
+      .update(schema.shops)
+      .set({ nextSyncAt: handOver ? sql`NOW()` : sql`NOW() + INTERVAL 2 HOUR`, leaseUntil: null, leaseRunId: null, lastError: input.error.slice(0, 4000), ...browserFlag })
+      .where(eq(schema.shops.id, shop.id));
   } else {
     // Budget used up mid-pass: keep the cursor and come back soon.
     await db
       .update(schema.shops)
-      .set({ nextSyncAt: sql`NOW()`, leaseUntil: null, leaseRunId: null, lastError: null, consecutiveErrors: 0 })
+      .set({
+        nextSyncAt: sql`NOW()`,
+        leaseUntil: null,
+        leaseRunId: null,
+        lastError: null,
+        consecutiveErrors: 0,
+        status: shop.status === "error" ? "active" : shop.status,
+        ...browserFlag,
+      })
       .where(eq(schema.shops.id, shop.id));
   }
 

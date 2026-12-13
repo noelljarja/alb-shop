@@ -11,7 +11,6 @@ export interface ShopFormValues {
   country: string;
   currency: string;
   platform: string;
-  needsBrowser: boolean;
   featured: boolean;
   shipsToAl?: boolean;
   syncIntervalHours?: number;
@@ -61,7 +60,6 @@ export function ShopForm({ values, action, submitLabel, isEdit }: { values: Shop
         {isEdit && <Field label="Sync every (hours)"><input name="syncIntervalHours" type="number" min={1} defaultValue={values.syncIntervalHours ?? 24} className={input} /></Field>}
       </div>
       <div className="flex flex-wrap gap-5">
-        <label className="flex items-center gap-2"><input type="checkbox" name="needsBrowser" defaultChecked={values.needsBrowser} /> Needs headless browser (JS-rendered site)</label>
         <label className="flex items-center gap-2"><input type="checkbox" name="featured" defaultChecked={values.featured} /> Featured on home page</label>
         {isEdit && <label className="flex items-center gap-2"><input type="checkbox" name="shipsToAl" defaultChecked={values.shipsToAl ?? true} /> Ships to Albania</label>}
       </div>
@@ -76,7 +74,7 @@ export function ShopForm({ values, action, submitLabel, isEdit }: { values: Shop
       <details className="rounded-lg border border-stone-200 p-4" open={Boolean(sel || cfg.sitemapUrls || cfg.productUrlPattern)}>
         <summary className="cursor-pointer font-semibold">Adapter settings (optional)</summary>
         <div className="mt-4 grid gap-4 md:grid-cols-2">
-          <Field label="Sitemap URLs (generic adapter)" hint="One per line. Default: robots.txt, then common sitemap paths, then a short crawl.">
+          <Field label="Sitemap URLs (generic adapter)" hint="One per line. Default: robots.txt, then common sitemap paths, then a crawl of the shop's links.">
             <textarea name="sitemapUrls" rows={2} defaultValue={cfg.sitemapUrls?.join("\n")} className={input} />
           </Field>
           <Field label="Product URL pattern (regex)" hint={"Only URLs matching this are treated as products, e.g. /product/ or \\.html$"}>

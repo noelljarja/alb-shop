@@ -3,7 +3,7 @@
  * Only used by the GitHub Actions worker (Chromium is installed there with `npx playwright-core install chromium`).
  */
 import type { HtmlFetcher, HttpClient } from "./http";
-import { RobotsDisallowedError } from "./http";
+import { HttpError } from "./http";
 
 type Browser = import("playwright-core").Browser;
 
@@ -11,7 +11,10 @@ let browserPromise: Promise<Browser> | null = null;
 
 async function getBrowser(): Promise<Browser> {
   if (!browserPromise) {
-    browserPromise = import("playwright-core").then(({ chromium }) => chromium.launch({ headless: true }));
+    browserPromise = import("playwright-core").then(({ chromium }) => 
+      // BROWSER_CHANNEL=chrome uses an installed Chrome, for runs on a normal computer.
+      chromium.launch({ headless: true, channel: process.env.BROWSER_CHANNEL || undefined }),
+    );
   }
   return browserPromise;
 }
@@ -19,7 +22,6 @@ async function getBrowser(): Promise<Browser> {
 export function browserHtmlFetcher(http: HttpClient, delayMs = 1500): HtmlFetcher {
   let last = 0;
   return async (url) => {
-    if (!(await http.isAllowed(url))) throw new RobotsDisallowedError(url);
     const wait = last + delayMs - Date.now();
     if (wait > 0) await new Promise((r) => setTimeout(r, wait));
     last = Date.now();
@@ -31,7 +33,10 @@ export function browserHtmlFetcher(http: HttpClient, delayMs = 1500): HtmlFetche
       await page.route("**/*", (route) =>
         ["image", "media", "font"].includes(route.request().resourceType()) ? route.abort() : route.continue(),
       );
-      await page.goto(url, { waitUntil: "networkidle", timeout: 45_000 });
+      const res = await page.goto(url, { waitUntil: "domcontentloaded", timeout: 45_000 });
+      if (res && res.status() >= 400) throw new HttpError(res.status(), url);
+      // Wait for the page's own requests; chat widgets and trackers may never go quiet.
+      await page.waitForLoadState("networkidle", { timeout: 8_000 }).catch(() => {});
       return { url: page.url(), html: await page.content() };
     } finally {
       await context.close();

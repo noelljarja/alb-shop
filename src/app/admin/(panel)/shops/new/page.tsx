@@ -25,7 +25,7 @@ export default async function NewShop({ searchParams }: { searchParams: Promise<
       error = (err as Error).message;
     }
   }
-  const preview = detected ? await previewShop({ url: detected.url, platform: detected.platform, needsBrowser: detected.needsBrowser, currency: detected.currency, adapterConfig: null }, 45_000) : null;
+  const preview = detected ? await previewShop({ url: detected.url, platform: detected.platform, currency: detected.currency, adapterConfig: null }, 45_000) : null;
 
   return (
     <>
@@ -58,8 +58,6 @@ export default async function NewShop({ searchParams }: { searchParams: Promise<
               <dd className="col-span-3">
                 {Object.entries(detected.shipping).filter(([, v]) => v).map(([k]) => k).join(", ") || "none"}
               </dd>
-              <dt className="text-stone-500">Needs browser</dt>
-              <dd>{detected.needsBrowser ? "yes" : "no"}</dd>
             </dl>
           </Card>
           <Card title={`3. Test preview (${preview?.adapter} adapter${preview ? `, ${(preview.ms / 1000).toFixed(1)}s` : ""})`}>
@@ -77,7 +75,6 @@ export default async function NewShop({ searchParams }: { searchParams: Promise<
                 country: detected.country,
                 currency: detected.currency,
                 platform: detected.platform,
-                needsBrowser: detected.needsBrowser,
                 featured: false,
                 languageScore: detected.languageScore,
               }}

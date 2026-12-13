@@ -1,12 +1,18 @@
 /**
- * Polite HTTP client: robots.txt, per-host delay, retries with backoff, timeouts, size cap.
+ * Polite HTTP client: per-host delay, retries with backoff, timeouts, size cap.
+ * robots.txt is read for its Sitemap and Crawl-delay lines only: the site links shoppers to the shops'
+ * own product pages, so Disallow rules do not limit which public pages are read. Shops can opt out
+ * (Admin -> Settings), and a shop that refuses requests (403, bot challenge) is left alone.
  * Uses the fetch built into Node 20+.
  */
+import { gunzipSync } from "node:zlib";
 import robotsParser from "robots-parser";
 
 export const DEFAULT_USER_AGENT = `AlbShopBot/1.0 (+${process.env.SITE_URL ?? "https://example.com"}/about)`;
 const BROWSER_LIKE_ACCEPT = "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8";
 const MAX_BODY_BYTES = 8 * 1024 * 1024;
+/** Sitemaps may be up to 50 MB (unzipped) and are useless when cut short. */
+export const MAX_SITEMAP_BYTES = 50 * 1024 * 1024;
 
 export class HttpError extends Error {
   constructor(
@@ -15,12 +21,6 @@ export class HttpError extends Error {
     message?: string,
   ) {
     super(message ?? `HTTP ${status} for ${url}`);
-  }
-}
-
-export class RobotsDisallowedError extends Error {
-  constructor(public url: string) {
-    super(`Blocked by robots.txt: ${url}`);
   }
 }
 
@@ -36,12 +36,10 @@ export interface HttpClientOptions {
   /** Minimum gap between two requests to the same host */
   delayMs?: number;
   timeoutMs?: number;
-  respectRobots?: boolean;
   retries?: number;
 }
 
 type RobotsInfo = {
-  isAllowed(url: string, ua?: string): boolean | undefined;
   getSitemaps(): string[];
   getCrawlDelay(ua?: string): number | undefined;
 } | null;
@@ -55,7 +53,6 @@ export class HttpClient {
   readonly userAgent: string;
   private delayMs: number;
   private timeoutMs: number;
-  private respectRobots: boolean;
   private retries: number;
   private nextSlot = new Map<string, number>();
   /** Per-host gap raised by robots Crawl-delay or after HTTP 429 */
@@ -67,7 +64,6 @@ export class HttpClient {
     this.userAgent = opts.userAgent ?? DEFAULT_USER_AGENT;
     this.delayMs = opts.delayMs ?? 1200;
     this.timeoutMs = opts.timeoutMs ?? 25_000;
-    this.respectRobots = opts.respectRobots ?? true;
     this.retries = opts.retries ?? 2;
   }
 
@@ -117,14 +113,7 @@ export class HttpClient {
     return p;
   }
 
-  async isAllowed(url: string): Promise<boolean> {
-    if (!this.respectRobots) return true;
-    const robots = await this.getRobots(new URL(url).origin);
-    if (!robots) return true;
-    return robots.isAllowed(url, "AlbShopBot") !== false;
-  }
-
-  private async rawFetch(url: string, accept: string): Promise<HttpResponse> {
+  private async rawFetch(url: string, accept: string, maxBytes = MAX_BODY_BYTES): Promise<HttpResponse> {
     const host = new URL(url).host;
     await this.throttle(host);
     this.requestCount++;
@@ -138,26 +127,28 @@ export class HttpClient {
       signal: AbortSignal.timeout(this.timeoutMs),
     });
     const len = Number(res.headers.get("content-length") ?? 0);
-    if (len > MAX_BODY_BYTES) {
+    if (len > maxBytes) {
       await res.body?.cancel();
       throw new Error(`Response too large (${len} bytes): ${url}`);
     }
-    const text = await res.text();
-    return { status: res.status, url: res.url || url, text: text.slice(0, MAX_BODY_BYTES), headers: res.headers };
+    let bytes = Buffer.from(await res.arrayBuffer());
+    // .xml.gz sitemaps arrive as files, so fetch does not unzip them.
+    if (bytes[0] === 0x1f && bytes[1] === 0x8b) bytes = gunzipSync(bytes, { maxOutputLength: maxBytes });
+    const text = new TextDecoder().decode(bytes.subarray(0, maxBytes));
+    return { status: res.status, url: res.url || url, text, headers: res.headers };
   }
 
   /**
-   * GET with robots check and retries. Throws HttpError for 4xx/5xx after retries,
+   * GET with retries. Throws HttpError for 4xx/5xx after retries,
    * unless the status is listed in `okStatuses`.
    */
-  async get(url: string, opts: { accept?: string; okStatuses?: number[]; skipRobots?: boolean } = {}): Promise<HttpResponse> {
-    if (!opts.skipRobots && !(await this.isAllowed(url))) throw new RobotsDisallowedError(url);
+  async get(url: string, opts: { accept?: string; okStatuses?: number[]; maxBytes?: number } = {}): Promise<HttpResponse> {
     let lastErr: unknown;
     // Rate limits get a couple of extra, slower attempts.
     let maxAttempts = this.retries;
     for (let attempt = 0; attempt <= maxAttempts; attempt++) {
       try {
-        const res = await this.rawFetch(url, opts.accept ?? BROWSER_LIKE_ACCEPT);
+        const res = await this.rawFetch(url, opts.accept ?? BROWSER_LIKE_ACCEPT, opts.maxBytes);
         if (res.status < 400 || opts.okStatuses?.includes(res.status)) return res;
         if (res.status === 429) {
           this.backOffHost(new URL(url).host);

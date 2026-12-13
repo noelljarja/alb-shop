@@ -4,6 +4,7 @@
 import * as cheerio from "cheerio";
 import type { CustomSelectors, ScrapedCategory, ScrapedProduct } from "@/shared/types";
 import { cleanName, parsePrice, slugify } from "@/shared/normalize";
+import { NeedsBrowserError } from "../errors";
 import type { Adapter } from "./types";
 
 const MAX_PAGES_PER_LISTING = 200;
@@ -67,8 +68,21 @@ export const customAdapter: Adapter = {
     if (listingIndex >= listings.length) return { products: [], nextCursor: null, pagesFetched: 0 };
     const url = cursor.nextUrl ?? listings[listingIndex];
     const pageNo = cursor.page ?? 1;
-    const page = await ctx.fetchHtml(url);
-    const { products, nextUrl } = parseListing(page.html, page.url, cfg.selectors, cfg.currency ?? ctx.shop.currency);
+    const read = async (fetchHtml: typeof ctx.plainHtml) => {
+      const page = await fetchHtml(url);
+      return parseListing(page.html, page.url, cfg.selectors!, cfg.currency ?? ctx.shop.currency);
+    };
+    // Once a listing had to be read with the browser, the rest is too.
+    const useBrowser = ctx.needsBrowser ?? ((listingIndex > 0 || pageNo > 1) && ctx.shop.needsBrowser);
+    let result = await read(useBrowser && ctx.browserHtml ? ctx.browserHtml : ctx.plainHtml);
+    if (!result.products.length && !useBrowser && listingIndex === 0 && pageNo === 1) {
+      if (!ctx.browserHtml) throw new NeedsBrowserError("The selectors match nothing without a browser");
+      result = await read(ctx.browserHtml);
+      ctx.needsBrowser = result.products.length > 0;
+    } else {
+      ctx.needsBrowser = useBrowser;
+    }
+    const { products, nextUrl } = result;
     const moreInListing = nextUrl && products.length > 0 && pageNo < MAX_PAGES_PER_LISTING;
     let nextCursor;
     if (moreInListing) nextCursor = { ...cursor, listingIndex, nextUrl, page: pageNo + 1 };

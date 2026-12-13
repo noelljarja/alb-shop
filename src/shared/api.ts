@@ -57,7 +57,7 @@ export const finishRequest = z.object({
   complete: z.boolean(),
   status: z.enum(["success", "partial", "error"]),
   error: z.string().max(4000).optional(),
-  /** Set by detection when the shop turned out to need a browser */
+  /** Whether the shop's pages turned out to need a browser. A "partial" with an error and this set hands the shop to a worker that has one. */
   needsBrowser: z.boolean().optional(),
 });
 

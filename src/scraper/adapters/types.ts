@@ -3,8 +3,11 @@ import type { HtmlFetcher, HttpClient } from "../http";
 
 export interface AdapterContext {
   http: HttpClient;
-  /** Fetches HTML: plain HTTP, or a headless browser for shops that need JavaScript */
-  fetchHtml: HtmlFetcher;
+  plainHtml: HtmlFetcher;
+  /** Headless browser; missing where none is installed */
+  browserHtml?: HtmlFetcher;
+  /** Set by adapters that read HTML once they know whether this shop needs the browser */
+  needsBrowser?: boolean;
   shop: ClaimedShop;
   log: (msg: string) => void;
 }

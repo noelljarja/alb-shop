@@ -65,6 +65,8 @@ Other commands:
 
 ## Politeness
 
-The bot identifies itself as `AlbShopBot/1.0`, obeys robots.txt (including `Crawl-delay`), sends about one
-request per second per shop, backs off when rate-limited, and stores only facts (name, price, image link,
-product URL). Shops can opt out from Admin → Settings.
+The bot identifies itself as `AlbShopBot/1.0`, sends about one request per second per shop (slower if the
+shop's robots.txt sets a `Crawl-delay`), backs off when rate-limited, and stores only facts (name, price,
+image link, product URL). It does not follow robots.txt `Disallow` rules for public product pages, since
+the site only sends shoppers to the shops. It does not get around blocks: a shop that answers 403 or shows
+a bot check is skipped. Shops can opt out from Admin → Settings.

@@ -102,7 +102,7 @@
     "body1": "Ku ta blej? brings the products of Albanian online shops together in one place so they're easier to find. We don't sell anything: every product takes you straight to the shop where we found it.",
     "body2": "The data (name, price, photo and link) is refreshed automatically every day. Prices in other currencies are also shown in Lek at an approximate rate.",
     "botTitle": "For shop owners",
-    "bot": "Our crawler (AlbShopBot) respects robots.txt and makes slow requests. If you'd like your shop removed or updated, contact us and we'll do it right away.",
+    "bot": "Our crawler (AlbShopBot) reads public product pages, makes slow requests and links straight to the shop. If you'd like your shop removed or updated, contact us and we'll do it right away.",
     "privacyTitle": "Privacy",
     "privacy": "We count visits, searches and clicks without cookies and without storing your IP address, only as daily totals. Google Analytics loads only if you accept it in the cookie banner."
   },

@@ -102,7 +102,7 @@
     "body1": "Ku ta blej? mbledh produktet e dyqaneve online shqiptare në një vend, që t'i gjesh më lehtë. Ne nuk shesim asgjë: çdo produkt të çon direkt te dyqani ku e gjetëm.",
     "body2": "Të dhënat (emri, çmimi, fotoja dhe lidhja) përditësohen automatikisht çdo ditë. Çmimet në valuta të tjera shfaqen edhe në lekë me kursin e përafërt.",
     "botTitle": "Për pronarët e dyqaneve",
-    "bot": "Roboti ynë (AlbShopBot) respekton robots.txt dhe bën kërkesa të ngadalta. Nëse dëshironi që dyqani juaj të hiqet ose të përditësohet, na kontaktoni dhe do ta bëjmë menjëherë.",
+    "bot": "Roboti ynë (AlbShopBot) lexon faqet publike të produkteve, bën kërkesa të ngadalta dhe të çon drejtpërdrejt te dyqani. Nëse dëshironi që dyqani juaj të hiqet ose të përditësohet, na kontaktoni dhe do ta bëjmë menjëherë.",
     "privacyTitle": "Privatësia",
     "privacy": "Numërojmë vizitat, kërkimet dhe klikimet pa cookies dhe pa ruajtur adresën tënde IP, vetëm si totale ditore. Google Analytics ngarkohet vetëm nëse e pranon te banneri i cookies."
   },

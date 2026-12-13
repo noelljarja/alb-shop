@@ -43,7 +43,10 @@ export function detectPlatformFromHtml(html: string, headers?: Headers): Platfor
   return "generic";
 }
 
-/** Page HTML that carries almost no text but a JS app root is likely client-rendered. */
+/**
+ * Page HTML that carries almost no text but a JS app root is likely client-rendered. Only a hint: the
+ * generic adapter finds out by trying (product pages are often readable even when the home page is not).
+ */
 export function looksClientRendered(html: string): boolean {
   const $ = cheerio.load(html);
   $("script,style,noscript,svg").remove();
@@ -56,13 +59,17 @@ export async function detectShop(http: HttpClient, inputUrl: string): Promise<De
   const url = /^https?:\/\//i.test(inputUrl) ? inputUrl : `https://${inputUrl}`;
   let res;
   try {
-    res = await http.get(url, { skipRobots: true });
+    res = await http.get(url);
   } catch (err) {
     // Some shops only answer on www.
     const u = new URL(url);
     if (u.hostname.startsWith("www.")) throw err;
     u.hostname = `www.${u.hostname}`;
-    res = await http.get(u.toString(), { skipRobots: true });
+    try {
+      res = await http.get(u.toString());
+    } catch {
+      throw err; // the shop's real address says more than the guess
+    }
   }
   const finalUrl = new URL(res.url);
   const origin = finalUrl.origin;

@@ -1,5 +1,6 @@
 /**
- * Extract a product from a product page's HTML: JSON-LD first, then OpenGraph/microdata.
+ * Extract a product from a product page's HTML: JSON-LD first, then OpenGraph/microdata, then (for shops
+ * that publish neither) the visible name, price and "add to cart" button.
  */
 import * as cheerio from "cheerio";
 import type { ScrapedCategory, ScrapedProduct } from "@/shared/types";
@@ -137,6 +138,57 @@ function breadcrumbCategory(nodes: Json[], pageUrl: string, productName: string,
   return { externalId: `bc:${slugify(path)}`.slice(0, 191), name: last.name!, path, url: absolutize(last.url, pageUrl) };
 }
 
+/** Query parameters that identify a product when the path alone does not (product.php?id=12). */
+const ID_PARAMS = /^(id|pid|prod|prod_id|id_product|[a-z]?product(_?id)?)$/i;
+
+export function idParams(u: URL): string {
+  return [...u.searchParams].filter(([k, v]) => ID_PARAMS.test(k) && v).map(([k, v]) => `${k}=${v}`).sort().join("&");
+}
+
+/** Stable id for a product page: its path, plus the product parameter if the address has one. */
+export function pageId(url: string): string {
+  const u = new URL(url);
+  const q = idParams(u);
+  return `${u.pathname}${q ? `?${q}` : ""}`.slice(0, 191);
+}
+
+/** The canonical URL, unless it is the same for every product (home page, or the product parameter is missing). */
+function productUrl(canonical: string | undefined, pageUrl: string): string {
+  if (!canonical) return pageUrl;
+  const c = new URL(canonical);
+  const p = new URL(pageUrl);
+  if (c.pathname === "/" && !c.search && p.pathname !== "/") return pageUrl;
+  if (c.pathname === p.pathname && idParams(p) && !idParams(c)) return pageUrl;
+  return canonical;
+}
+
+/** Product addresses a listing page names in its JSON-LD ItemList. */
+export function listedProducts(nodes: Json[], pageUrl: string): string[] {
+  const lists = nodes.flatMap((n) => [n, n.mainEntity as Json | undefined]).filter((n): n is Json => !!n && typeIs(n, "ItemList"));
+  return lists.flatMap((l) =>
+    asArray(l.itemListElement as Json | Json[]).flatMap((it) => {
+      const item = it?.item as Json | string | undefined;
+      if (!item || typeof item !== "object" || !typeIs(item, "Product")) return [];
+      return absolutize(str(it.url) ?? str(item.url) ?? str(item["@id"]), pageUrl) ?? [];
+    }),
+  );
+}
+
+/** Some themes put the shop's own name in the h1 of every page. */
+function isShopName(text: string, pageUrl: string, siteName?: string): boolean {
+  const t = slugify(text).replace(/-/g, "");
+  return !!t && (t === slugify(siteName ?? "").replace(/-/g, "") || t === new URL(pageUrl).hostname.replace(/^www\./, "").split(".")[0].replace(/-/g, ""));
+}
+
+/** The page title without the shop's name. */
+function titleName($: cheerio.CheerioAPI, pageUrl: string, siteName?: string): string {
+  const title = $('meta[property="og:title"]').attr("content")?.trim() || $("title").first().text().trim();
+  const parts = title.split(/(\s+[|–—-]\s+)/);
+  while (parts.length > 1 && isShopName(parts[parts.length - 1], pageUrl, siteName)) parts.splice(-2);
+  while (parts.length > 1 && isShopName(parts[0], pageUrl, siteName)) parts.splice(0, 2);
+  return parts.join("").trim();
+}
+
 export interface ExtractOptions {
   fallbackCurrency?: string;
 }
@@ -145,7 +197,7 @@ export function extractProduct(html: string, pageUrl: string, opts: ExtractOptio
   const $ = cheerio.load(html);
   const fallbackCurrency = opts.fallbackCurrency ?? "ALL";
   const nodes = jsonLdNodes($);
-  const canonical = absolutize($('link[rel="canonical"]').attr("href"), pageUrl) ?? pageUrl;
+  const canonical = productUrl(absolutize($('link[rel="canonical"]').attr("href"), pageUrl), pageUrl);
 
   const productNode = nodes.find((n) => typeIs(n, "Product") || typeIs(n, "ProductGroup"));
   if (productNode) {
@@ -160,14 +212,16 @@ export function extractProduct(html: string, pageUrl: string, opts: ExtractOptio
       const price = priceRaw != null ? parsePrice(String(priceRaw), currency) : null;
       // Most sites publish only the current (possibly discounted) price in JSON-LD.
       const cleanedName = cleanName(name);
+      // Some name the product but leave the price to the page itself.
+      const visible = price?.amount ? null : extractVisible($, nodes, canonical, pageUrl, currency);
       return {
-        externalId: (str(productNode.sku) ?? str(productNode.productID) ?? new URL(canonical).pathname).slice(0, 191),
+        externalId: (str(productNode.sku) ?? str(productNode.productID) ?? pageId(canonical)).slice(0, 191),
         name: cleanedName,
         url: absolutize(str(productNode.url), pageUrl) ?? canonical,
         imageUrl: absolutize(imageOf(productNode.image), pageUrl) ?? absolutize($('meta[property="og:image"]').attr("content"), pageUrl) ?? null,
-        price: price?.amount ?? null,
-        salePrice: null,
-        currency: price?.currency ?? currency,
+        price: visible?.price ?? price?.amount ?? null,
+        salePrice: visible?.salePrice ?? null,
+        currency: visible?.currency ?? price?.currency ?? currency,
         inStock: availabilityInStock(offer.availability) ?? true,
         brand: str(productNode.brand) ? cleanName(str(productNode.brand)!).slice(0, 150) : null,
         description: str(productNode.description) ? stripHtml(str(productNode.description)!, 300) : null,
@@ -183,14 +237,18 @@ export function extractProduct(html: string, pageUrl: string, opts: ExtractOptio
   const micro = microProducts.length === 1 ? microProducts.first() : null;
   const microPriceEl = micro?.find('[itemprop="price"]').first();
   const microPrice = microPriceEl?.length ? (microPriceEl.attr("content") ?? microPriceEl.text()) : undefined;
-  if (!/product/i.test(ogType) && !ogPrice && !microPrice) return null;
+  if (!ogPrice && !microPrice) {
+    const visible = extractVisible($, nodes, canonical, pageUrl, fallbackCurrency);
+    if (visible) return visible;
+    // Some shops call category pages "product" too.
+    if (!/product/i.test(ogType) || listedProducts(nodes, pageUrl).length) return null;
+  }
   if (new URL(canonical).pathname.replace(/\/(sq|en)?\/?$/, "") === "") return null; // homepage
   const siteName = $('meta[property="og:site_name"]').attr("content")?.trim();
   const rawName =
     micro?.find('[itemprop="name"]').first().text() ||
-    $("h1").first().text() ||
-    $('meta[property="og:title"]').attr("content") ||
-    "";
+    $("h1").toArray().map((el) => $(el).text().trim()).find((t) => t && !isShopName(t, pageUrl, siteName)) ||
+    titleName($, pageUrl, siteName);
   // Strip a trailing " - Site name" / " | Site name".
   const name = siteName ? rawName.replace(new RegExp(`\\s*[-|–]\\s*${siteName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*$`, "i"), "") : rawName;
   if (!name?.trim()) return null;
@@ -201,7 +259,7 @@ export function extractProduct(html: string, pageUrl: string, opts: ExtractOptio
   const price = parsePrice(ogPrice ?? microPrice, currency);
   const avail = $('meta[property="product:availability"], meta[property="og:availability"]').attr("content");
   return {
-    externalId: new URL(canonical).pathname.slice(0, 191),
+    externalId: pageId(canonical),
     name: cleanName(name),
     url: canonical,
     imageUrl: absolutize($('meta[property="og:image"]').attr("content"), pageUrl) ?? null,
@@ -212,5 +270,114 @@ export function extractProduct(html: string, pageUrl: string, opts: ExtractOptio
     brand: null,
     description: $('meta[property="og:description"]').attr("content")?.slice(0, 300) ?? null,
     category: breadcrumbCategory(nodes, pageUrl, cleanName(name), $),
+  };
+}
+
+const CART_TEXT = /^(shto n[eë] (shport|karroc|kosh)|blej( tani)?$|bli(j|e)? tani|porosit|add to (cart|basket|bag)|buy now)|dhe porosit/i;
+const CART_ATTR = /add[_-]?to[_-]?(cart|basket|bag)|button-cart|addtocart|cart[_-]?button/i;
+const PRICE_ELS = '[itemprop="price"], ins, del, [class*="price"], [class*="Price"], [id*="price"], [class*="cmim"], [class*="Cmim"], [class*="çmim"]';
+const OLD_PRICE = /(^|[\s_-])(old|was)|Old|regular|before|vjet|strike|compare/;
+const CURRENCY = /[€£$]|lek|\b(all|eur|euro|den|mkd|usd|gbp)\b/i;
+const PRODUCT_URL = /\/(products?|produkt[ei]?|produktet|artikuj|artikull|items?|prod|details?|p|dp)\/[^/]+|product[^/]*\.\w+$|product-details?$/i;
+const PAGE_CHROME = "header, footer, nav, aside";
+/** Prices that are not the product's: delivery and other services, instalments, the cart total, other products. */
+const OTHER_PRICE = ["service", "shipping", "transport", "delivery", "month", "install", "keste", "minicart", "mini-cart", "cart-total", "related", "upsell", "recommend"]
+  .map((w) => `[class*="${w}" i]`)
+  .join(", ");
+
+/**
+ * Product pages without any product markup: find the title, then the smallest block around it that also
+ * has a price and a cart button. Listing pages have many cart buttons in that block, so more than a few
+ * are only accepted when the address itself looks like a product's.
+ */
+function extractVisible($: cheerio.CheerioAPI, nodes: Json[], url: string, pageUrl: string, fallbackCurrency: string): ScrapedProduct | null {
+  const page = new URL(url);
+  if (page.pathname === "/" && !idParams(page)) return null;
+  const productLike = PRODUCT_URL.test(page.pathname) || idParams(page) !== "";
+  $("script, style, noscript, template").remove();
+  const text = (el: Parameters<typeof $>[0]) => $(el as never).text().replace(/\s+/g, " ").trim();
+
+  const cart = $("button, a, input[type=submit], input[type=button]")
+    .toArray()
+    .filter((el) => {
+      const e = $(el);
+      return (
+        !e.closest(PAGE_CHROME).length &&
+        (CART_ATTR.test(`${e.attr("id") ?? ""} ${e.attr("class") ?? ""} ${e.attr("name") ?? ""}`) || CART_TEXT.test((text(el) || (e.attr("value") ?? "")).replace(/^[^\p{L}]+/u, "")))
+      );
+    });
+  if (!cart.length) return null;
+  const cartSet = new Set<unknown>(cart);
+
+  const amountOf = (el: Parameters<typeof $>[0]) => {
+    const t = text(el);
+    if (!t || t.length > 80) return null;
+    // "-20%", "+ 10 pikë", "29 / muaj" are not prices.
+    if (/pikë|points|muaj|month/i.test(t) || (/[\p{L}%]/u.test(t) && !CURRENCY.test(t))) return null;
+    const p = parsePrice(t, fallbackCurrency);
+    return p && p.amount > 0 ? p : null;
+  };
+  const prices = $(PRICE_ELS)
+    .toArray()
+    .filter((el) => !$(el).closest(PAGE_CHROME).length && !$(el).closest(OTHER_PRICE).not("body, html").length && !$(el).find(PRICE_ELS).length && amountOf(el));
+  if (!prices.length) return null;
+
+  const siteName = $('meta[property="og:site_name"]').attr("content")?.trim();
+  const titles = $("h1").toArray().filter((el) => text(el) && !isShopName(text(el), pageUrl, siteName));
+  const titleEl = titles.find((el) => !$(el).closest("header, footer, nav").length) ?? titles[0];
+  let name = titleEl ? text(titleEl) : "";
+  if (!name && productLike) name = titleName($, pageUrl, siteName);
+  if (!name) return null;
+
+  // The block that belongs to this product.
+  let block = titleEl ? $(titleEl).parent() : $("body");
+  const holds = () => block.find("*").toArray().some((el) => cartSet.has(el)) && prices.some((el) => block.find(el as never).length > 0);
+  while (titleEl && block.length && !block.is("body") && !holds()) block = block.parent();
+  if (!block.length || !holds()) return null;
+  const carts = block.find("*").toArray().filter((el) => cartSet.has(el)).length;
+  if (carts > 3 && !productLike) return null;
+
+  const inBlock = new Set<unknown>(block.find("*").toArray());
+  const order = new Map<unknown, number>($("*").toArray().map((el, i) => [el, i]));
+  const after = titleEl ? (order.get(titleEl) ?? 0) : 0;
+  const mine = prices.filter((el) => inBlock.has(el) && (order.get(el) ?? 0) > after);
+  if (!mine.length) return null;
+  const isOld = (el: (typeof mine)[number]) =>
+    $(el).is("del") || $(el).closest("del").length > 0 || OLD_PRICE.test($(el).attr("class") ?? "") || /Regular/.test($(el).attr("class") ?? "");
+  // Only prices close to the first one: later ones belong to related products.
+  const firstAt = order.get(mine[0]) ?? 0;
+  const near = mine.filter((el) => (order.get(el) ?? 0) - firstAt < 12);
+  const currentEl = near.find((el) => !isOld(el)) ?? near[0];
+  const current = amountOf(currentEl)!;
+  // Several different current prices: no telling which one counts. The site then shows "See price".
+  const unclear = new Set(near.filter((el) => !isOld(el)).map((el) => amountOf(el)!.amount)).size > 1;
+  const oldEl = near.find(isOld);
+  const old = oldEl && oldEl !== currentEl ? amountOf(oldEl) : null;
+  const onSale = old != null && old.amount > current.amount;
+
+  const cleaned = cleanName(name);
+  if (!cleaned) return null;
+  // Some shops share their logo as og:image on every page.
+  const usable = (s: string | undefined) => !!s && !s.startsWith("data:") && !/logo|header|icon|banner|placeholder|loader|\.gif/i.test(s.split("/").pop()!) && !/language|flags?\//i.test(s);
+  const ogImage = $('meta[property="og:image"]').attr("content");
+  const img = usable(ogImage)
+    ? ogImage
+    : $("img")
+        .toArray()
+        .filter((el) => inBlock.has(el) || $(el).closest('main, #content, [class*="product"]').length > 0)
+        .map((el) => $(el).attr("data-src") || $(el).attr("data-lazy-src") || $(el).attr("src"))
+        .find(usable);
+  return {
+    externalId: pageId(url),
+    name: cleaned.slice(0, 500),
+    url,
+    imageUrl: absolutize(img, pageUrl) ?? null,
+    price: unclear ? null : onSale ? old.amount : current.amount,
+    salePrice: !unclear && onSale ? current.amount : null,
+    currency: current.currency,
+    inStock: !/nuk ka n[eë] stok|jasht[eë] stok|pa stok|out of stock|sold out|i shitur/i.test(text(block)),
+    brand: null,
+    description: ($('meta[property="og:description"]').attr("content") ?? $('meta[name="description"]').attr("content"))?.slice(0, 300) ?? null,
+    category: breadcrumbCategory(nodes, pageUrl, cleaned, $),
   };
 }
