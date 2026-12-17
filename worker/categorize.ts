@@ -1,17 +1,19 @@
 /**
  * AI category review: asks Google Gemini (free tier) for the category of every product not answered yet
  * (once per product), and about the shop categories the keyword rules cannot settle, and stores the
- * answers on the website. See src/lib/category-review.ts for what gets queued. Runs daily in GitHub
+ * answers on the website. See src/lib/category-review.ts for what gets queued. Runs once a day in GitHub
  * Actions (categorize.yml) or locally:
  *   npx tsx worker/categorize.ts
  *
  * Env: WORKER_API_URL, WORKER_TOKEN, GEMINI_API_KEY, GEMINI_MODEL (default gemini-flash-lite-latest),
  *      MAX_REQUESTS (default 10): the Gemini requests one run may make; 100 products each.
  *      PAUSE_MS (default 4500): pause between requests.
- * Stops quietly at the free tier's daily limit; the next run continues.
+ * Stops quietly at the free tier's daily limit; the next day's run continues. While Gemini is overloaded
+ * it waits an hour before asking again, a few times a run at most.
  * Sends only public shop names, shop category names and product names. Without GEMINI_API_KEY it does nothing.
  */
 import "dotenv/config";
+import { appendFileSync } from "node:fs";
 
 const KEY = process.env.GEMINI_API_KEY ?? "";
 const MODEL = process.env.GEMINI_MODEL || "gemini-flash-lite-latest";
@@ -22,7 +24,19 @@ const PRODUCT_BATCH = 100;
 const PAUSE_MS = Number(process.env.PAUSE_MS ?? 4500);
 let requests = 0;
 
-class RateLimited extends Error {}
+/** Nothing more to get from Gemini now: the rest waits for the next run. */
+class StopForNow extends Error {}
+/** Gemini answered, but not usably. Asking the same again gives the same, so the batch is skipped. */
+class BadAnswer extends Error {}
+
+/** Wait after an overloaded Gemini (5xx) or a lost connection. */
+const BUSY_WAIT_MS = Number(process.env.BUSY_WAIT_SEC ?? 3600) * 1000;
+/** Such waits in one run; the workflow's timeout leaves room for them. */
+const MAX_BUSY_WAITS = 4;
+let busyWaits = 0;
+/** Wait after a 429, which is usually the per-minute limit. A second one is the daily limit. */
+const RATE_WAIT_MS = Number(process.env.RATE_WAIT_SEC ?? 65) * 1000;
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 type Tree = { id: number; parentId: number | null; name: string }[];
 
@@ -36,21 +50,56 @@ function treeText(tree: Tree): string {
 }
 
 async function gemini<T>(prompt: string, schema: object): Promise<T> {
-  if (requests >= MAX_REQUESTS) throw new RateLimited("request budget for this run used up");
-  requests++;
-  let res = await ask(prompt, schema);
-  if (res.status === 429) {
-    // Usually the per-minute limit: wait once. A second 429 is the daily limit.
-    await new Promise((r) => setTimeout(r, 65_000));
-    res = await ask(prompt, schema);
+  let rateLimited = false;
+  for (;;) {
+    if (requests >= MAX_REQUESTS) throw new StopForNow("request budget for this run used up");
+    requests++;
+    let status = 0;
+    let raw = "";
+    try {
+      const res = await ask(prompt, schema);
+      status = res.status;
+      raw = await res.text();
+    } catch (err) {
+      status = 0; // no answer: timeout or lost connection
+      raw = (err as Error).message;
+    }
+    if (status === 429) {
+      if (rateLimited) throw new StopForNow("Gemini rate limit reached");
+      rateLimited = true;
+      await sleep(RATE_WAIT_MS);
+      continue;
+    }
+    if (status === 0 || status >= 500) {
+      if (busyWaits >= MAX_BUSY_WAITS) throw new StopForNow(`Gemini is not available right now (${status || raw})`);
+      busyWaits++;
+      console.log(`Gemini did not answer (${status || raw}); trying again in ${BUSY_WAIT_MS / 60_000} minutes`);
+      await sleep(BUSY_WAIT_MS);
+      continue;
+    }
+    // Anything else (a wrong key, an unknown model) needs a person: fail the run.
+    if (status !== 200) throw new Error(`Gemini ${status}: ${raw.slice(0, 300)}`);
+    await sleep(PAUSE_MS);
+    try {
+      const body = JSON.parse(raw) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
+      const answer = JSON.parse(body.candidates?.[0]?.content?.parts?.[0]?.text ?? "");
+      if (!Array.isArray(answer)) throw new Error("not a list");
+      return answer as T;
+    } catch (err) {
+      throw new BadAnswer(`unreadable answer: ${(err as Error).message}`);
+    }
   }
-  if (res.status === 429) throw new RateLimited("Gemini rate limit reached");
-  const body = (await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[]; error?: { message?: string } };
-  if (!res.ok) throw new Error(`Gemini ${res.status}: ${body.error?.message ?? "error"}`);
-  const text = body.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!text) throw new Error("Gemini returned no text");
-  await new Promise((r) => setTimeout(r, PAUSE_MS));
-  return JSON.parse(text) as T;
+}
+
+/** Runs one batch; an unreadable answer costs only that batch, which stays in the queue. */
+async function orSkip<T>(batch: Promise<T[]>): Promise<T[]> {
+  try {
+    return await batch;
+  } catch (err) {
+    if (!(err instanceof BadAnswer)) throw err;
+    console.log(`Skipped a batch: ${err.message}`);
+    return [];
+  }
 }
 
 function ask(prompt: string, schema: object) {
@@ -86,14 +135,14 @@ ${treeText(tree)}
 
 Shop categories:
 ${batch.map((c) => `- id ${c.id}: shop "${c.shop}", category "${c.path}", ${c.products} products, e.g. ${c.samples.map((s) => `"${s}"`).join(", ")}`).join("\n")}`;
-    const res = await gemini<{ id: number; categoryId: number | null; mixed: boolean }[]>(prompt, {
+    const res = await orSkip(gemini<{ id: number; categoryId: number | null; mixed: boolean }[]>(prompt, {
       type: "ARRAY",
       items: {
         type: "OBJECT",
         properties: { id: { type: "INTEGER" }, categoryId: { type: "INTEGER", nullable: true }, mixed: { type: "BOOLEAN" } },
         required: ["id", "categoryId", "mixed"],
       },
-    });
+    }));
     const ids = new Set(batch.map((c) => c.id));
     answers.push(...res.filter((a) => ids.has(a.id)));
   }
@@ -116,14 +165,14 @@ ${treeText(tree)}
 
 Products:
 ${batch.map((p) => `- id ${p.id}: "${p.name}" (shop ${p.shop}${p.path ? `, shop category "${p.path}"` : ""})`).join("\n")}`;
-    const res = await gemini<{ id: number; categoryId: number | null }[]>(prompt, {
+    const res = await orSkip(gemini<{ id: number; categoryId: number | null }[]>(prompt, {
       type: "ARRAY",
       items: {
         type: "OBJECT",
         properties: { id: { type: "INTEGER" }, categoryId: { type: "INTEGER", nullable: true } },
         required: ["id", "categoryId"],
       },
-    });
+    }));
     const ids = new Set(batch.map((p) => p.id));
     answers.push(...res.filter((a) => ids.has(a.id)));
   }
@@ -170,14 +219,22 @@ async function main() {
       items = (await api.categoryReview()).products;
     }
   } catch (err) {
-    // Out of budget or rate-limited: the rest waits for the next run.
-    if (!(err instanceof RateLimited)) throw err;
+    if (!(err instanceof StopForNow)) throw err;
     console.log(`Stopping early: ${err.message}`);
   }
   console.log(`Stored ${stored} product answers; ${changed} products and shop categories updated (${requests} Gemini requests).`);
 }
 
-main().catch((err) => {
+main().catch(async (err) => {
+  if (KEY && process.env.WORKER_TOKEN && process.env.GITHUB_ACTIONS) {
+    // Some GitHub machines cannot reach the website: the workflow then tries once on another one.
+    const { UnreachableError } = await import("./lib/api");
+    if (err instanceof UnreachableError && requests === 0 && process.env.GITHUB_OUTPUT && !process.env.LAST_TRY) {
+      appendFileSync(process.env.GITHUB_OUTPUT, "unreachable=1\n");
+      console.log(`::warning::${err.message}. Trying on another machine.`);
+      return;
+    }
+  }
   console.error(err);
   process.exit(1);
 });

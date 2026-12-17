@@ -1,12 +1,13 @@
 # AI category review: asks Google Gemini (free tier) for the category of every product once (new
 # products as they come), plus the shop categories the keyword rules cannot settle. The first pass over
-# all products takes several days: each run stops at the free daily limit and the next one continues.
+# all products takes several days: a run stops at the free daily limit and the next day's continues.
+# While Gemini is overloaded the run waits an hour and asks again (up to 4 times).
 # Without the GEMINI_API_KEY secret it does nothing. See worker/categorize.ts.
 name: Review categories (AI)
 
 on:
   schedule:
-    - cron: "17 5 * * *" # daily, 05:17 UTC
+    - cron: "17 5 * * *" # once a day, 05:17 UTC
   workflow_dispatch:
 
 concurrency:
@@ -19,14 +20,16 @@ permissions:
 jobs:
   categorize:
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 330 # 20 minutes of work (more when Gemini is slow) and up to 4 waits of an hour
+    outputs:
+      unreachable: ${{ steps.review.outputs.unreachable }}
     env:
       WORKER_API_URL: ${{ secrets.WORKER_API_URL }}
       WORKER_TOKEN: ${{ secrets.WORKER_TOKEN }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-      # 100 products a request, about 15 a minute: at most about 50 minutes.
-      MAX_REQUESTS: "500"
-    steps:
+      # 100 products a request, about 15 a minute: at most about 20 minutes. Leaves part of the free daily allowance unused.
+      MAX_REQUESTS: "200"
+    steps: &steps
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
@@ -34,4 +37,19 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - name: Review
+        id: review
         run: npx tsx worker/categorize.ts
+
+  # Only when the first machine could not reach the website at all (nothing was asked of Gemini then).
+  other-machine:
+    needs: categorize
+    if: needs.categorize.outputs.unreachable == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    env:
+      WORKER_API_URL: ${{ secrets.WORKER_API_URL }}
+      WORKER_TOKEN: ${{ secrets.WORKER_TOKEN }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      MAX_REQUESTS: "200"
+      LAST_TRY: "1"
+    steps: *steps
