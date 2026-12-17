@@ -17,6 +17,9 @@
  *    "Çantë dore lëkure" is a bag), and matches after "për"/"me"/"for"/"with" count less;
  *  - a keyword starting with "~" is a modifier (a gender, an audience) and weighs less than a noun for
  *    the product itself: "Men Bags" is bags, "Femra > Veshje" is still women's clothing;
+ *  - a keyword starting with "!" does not count in product names, only in shop category paths: words
+ *    like "LED", "kafe" (coffee, or brown), "filter" or "ushqim" (food, or food processor) say too little
+ *    about a product on their own. The list comes from reviewing live products (see scripts/name-weak.ts);
  *  - a keyword starting with "@" only counts when the category's parent also matched somewhere in the
  *    path (e.g. kids-clothing has "@veshje": "Fëmijë > Veshje" → kids clothing, plain "Veshje" → fashion).
  */
@@ -37,6 +40,8 @@ interface Pattern {
   contextual: boolean;
   /** Strength factor: 1, or less for "~" modifiers. */
   weight: number;
+  /** "!": ignored in product names. */
+  pathOnly: boolean;
 }
 
 interface Prepared {
@@ -57,23 +62,38 @@ function stemOf(kw: string): string | null {
 function toPatterns(def: CategoryDef): Pattern[] {
   // Category names count as keywords, but only whole: "Çanta & Aksesorë" must not make every
   // "Aksesorë …" path fashion.
-  const raw = [...def.keywords, def.nameSq, def.nameEn];
+  // A one-word name whose word is marked "!" ("Ushqime", with "!ushqim") is unreliable in names too.
+  const weakStems = new Set(
+    def.keywords.filter((k) => /^[@~]*!/.test(k.trim())).map((k) => normalizeText(k.replace(/^[@~!]+/, ""))).map((w) => stemOf(w) ?? w),
+  );
+  const names = [def.nameSq, def.nameEn].map((n) => {
+    const norm = normalizeText(n);
+    return !norm.includes(" ") && weakStems.has(stemOf(norm) ?? norm) ? "!" + n : n;
+  });
+  const raw = [...def.keywords, ...names];
   const seen = new Set<string>();
   const out: Pattern[] = [];
   for (const kw of raw) {
-    const flags = /^[@~]+/.exec(kw.trim())?.[0] ?? "";
+    const flags = /^[@~!]+/.exec(kw.trim())?.[0] ?? "";
     const contextual = flags.includes("@");
     const norm = normalizeText(kw.trim().slice(flags.length).replace(/&/g, " "));
     if (!norm || seen.has(norm + flags)) continue;
     seen.add(norm + flags);
     const words = norm.split(" ").filter(Boolean);
-    out.push({ words, stems: words.map(stemOf), contextual, weight: flags.includes("~") ? 0.8 : 1 });
+    out.push({ words, stems: words.map(stemOf), contextual, weight: flags.includes("~") ? 0.8 : 1, pathOnly: flags.includes("!") });
   }
   return out;
 }
 
+/**
+ * What may follow a keyword stem: the vowels the stem dropped, then an Albanian or English ending
+ * ("kepuc" → kepuce, kepucet, kepucave; "laptop" → laptopet, laptops). Anything else is another word:
+ * "shampo" is not in "shampanje", "piano" not in "pianure".
+ */
+const ENDING = /^[aeiouy]{0,2}(?:|s|t|n|sh|ja|je|ve|te|ta|ti|ni|ne|in|it|en|et|at|ut|es|ash|esh|ave|eve|ise|isht|ra|rat|ret|rit)$/;
+
 function wordMatches(word: string, kw: string, stem: string | null): boolean {
-  return word === kw || (stem != null && word.startsWith(stem));
+  return word === kw || (stem != null && word.startsWith(stem) && ENDING.test(word.slice(stem.length)));
 }
 
 /**
@@ -81,11 +101,11 @@ function wordMatches(word: string, kw: string, stem: string | null): boolean {
  * worth about 1; every later word costs a little, and a match after a qualifier ("për", "me"…) about
  * half. Longer, multi-word keywords win ties.
  */
-function matchStrength(words: string[], patterns: Pattern[], allowContextual: boolean): number {
+function matchStrength(words: string[], patterns: Pattern[], allowContextual: boolean, inName: boolean): number {
   const qualifierAt = words.findIndex((w) => QUALIFIERS.has(w));
   let best = 0;
   for (const p of patterns) {
-    if (p.contextual && !allowContextual) continue;
+    if ((p.contextual && !allowContextual) || (p.pathOnly && inName)) continue;
     const n = p.words.length;
     for (let i = 0; i + n <= words.length; i++) {
       let ok = true;
@@ -125,19 +145,19 @@ export function createCategorizer(defs: CategoryDef[]): Categorizer {
   const tops = prepared.filter((p) => p.def.parentId == null);
 
   /** Match one list of segments: top-level evidence first, then the best subcategory inside it. */
-  function matchSegments(segments: string[][]): CategoryMatch | null {
+  function matchSegments(segments: string[][], inName = false): CategoryMatch | null {
     if (!segments.length) return null;
     const last = segments.length - 1;
 
     // Which top-level categories match anywhere (non-contextual): context for "@" keywords.
     const topMatched = new Set<number>();
     for (const p of prepared) {
-      if (segments.some((seg) => matchStrength(seg, p.patterns, false) > 0)) topMatched.add(p.topId);
+      if (segments.some((seg) => matchStrength(seg, p.patterns, false, inName) > 0)) topMatched.add(p.topId);
     }
     if (!topMatched.size) return null;
 
     // 1. Top-level evidence: per segment, the best match of the category or any of its children.
-    const strength = (p: Prepared, seg: string[]) => matchStrength(seg, p.patterns, p.def.parentId != null && topMatched.has(p.topId));
+    const strength = (p: Prepared, seg: string[]) => matchStrength(seg, p.patterns, p.def.parentId != null && topMatched.has(p.topId), inName);
     let bestTop: { id: number; score: number } | null = null;
     for (const t of tops) {
       if (!topMatched.has(t.def.id)) continue;
@@ -179,7 +199,7 @@ export function createCategorizer(defs: CategoryDef[]): Categorizer {
   /** Match a product name (one segment). Lower confidence than a shop category. */
   function matchProductName(name: string): CategoryMatch | null {
     const words = normalizeText(name).split(" ").filter(Boolean);
-    return words.length ? matchSegments([words]) : null;
+    return words.length ? matchSegments([words], true) : null;
   }
 
   function topOf(categoryId: number): number | null {
@@ -199,13 +219,14 @@ export interface ProductCategoryInput {
   mapped: number | null;
   /** The shop category holds several departments (AI review, or most of its names disagree): go by name. */
   mixed?: boolean;
-  /** A per-product AI answer, which wins over everything. */
+  /** A per-product AI answer, which wins over everything: a category id, 0 for "no category fits"
+   *  (not a product, or nothing in the tree), null when not asked yet. */
   ai?: number | null;
   name: string;
 }
 
 /**
- * The category a product gets: its AI answer; else its shop category's mapping; else (no mapping, or a
+ * The category a product gets: its AI answer (none when the AI said nothing fits); else its shop category's mapping; else (no mapping, or a
  * mixed shop category) what its name clearly says. `conflict` is true when the name clearly points to
  * another department than the shop category: counted per shop category, many conflicts make it mixed
  * and queue it for the AI review. `noConflictTops` are departments whose product names say little
@@ -219,7 +240,7 @@ export function resolveProductCategory(c: Categorizer, input: ProductCategoryInp
     const mappedTop = c.topOf(input.mapped);
     conflict = mappedTop !== c.topOf(byName.categoryId) && !(mappedTop != null && noConflictTops.has(mappedTop));
   }
-  if (input.ai) return { categoryId: input.ai, conflict };
+  if (input.ai != null) return { categoryId: input.ai || null, conflict };
   if (input.mapped == null) return { categoryId: nameId, conflict };
   if (input.mixed) return { categoryId: nameId ?? input.mapped, conflict };
   return { categoryId: input.mapped, conflict };

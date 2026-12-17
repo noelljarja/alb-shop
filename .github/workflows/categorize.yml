@@ -1,11 +1,12 @@
-# AI category review: asks Google Gemini (free tier) about the few shop categories and products the
-# keyword rules cannot settle. Usually there is little or nothing to do. Without the GEMINI_API_KEY
-# secret it does nothing. See worker/categorize.ts.
+# AI category review: asks Google Gemini (free tier) for the category of every product once (new
+# products as they come), plus the shop categories the keyword rules cannot settle. The first pass over
+# all products takes several days: each run stops at the free daily limit and the next one continues.
+# Without the GEMINI_API_KEY secret it does nothing. See worker/categorize.ts.
 name: Review categories (AI)
 
 on:
   schedule:
-    - cron: "17 5 * * 1" # weekly, Monday 05:17 UTC
+    - cron: "17 5 * * *" # daily, 05:17 UTC
   workflow_dispatch:
 
 concurrency:
@@ -18,12 +19,13 @@ permissions:
 jobs:
   categorize:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 75
     env:
       WORKER_API_URL: ${{ secrets.WORKER_API_URL }}
       WORKER_TOKEN: ${{ secrets.WORKER_TOKEN }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-      MAX_REQUESTS: "10"
+      # 100 products a request, about 15 a minute: at most about 50 minutes.
+      MAX_REQUESTS: "500"
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5

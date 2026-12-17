@@ -135,7 +135,7 @@ Repository → **Settings → Secrets and variables → Actions → New reposito
 | `WORKER_API_URL` | `https://your-domain.al` (no trailing slash) |
 | `WORKER_TOKEN` | the same value as on Hostinger |
 | `BRAVE_SEARCH_KEY` | optional: a [Brave Search API](https://brave.com/search/api/) key; discovery then also searches the web (about 6 queries a day). Brave has no free plan any more: each plan includes $5 of monthly credit (about 1,000 searches), which covers this, but needs a card. |
-| `GEMINI_API_KEY` | optional: a free [Google AI Studio](https://aistudio.google.com/apikey) key; the weekly AI review then sorts the shop categories the keyword rules cannot (about 10 requests a week, within the free tier). Discovery also uses it once a week to search Google for new shops (one request; whether a free key allows Google search depends on Google's current free tier, and the run just logs it if not). Only public category and product names are sent; on the free tier Google may use them to improve its models. |
+| `GEMINI_API_KEY` | optional: a free [Google AI Studio](https://aistudio.google.com/apikey) key; the daily AI review then sorts every product once by its name, shop and shop category, plus the shop categories the keyword rules cannot map. The first pass over all products takes several days (each run stops at the free daily limit); after that only new products are sent. Discovery also uses it once a week to search Google for new shops (one request; whether a free key allows Google search depends on Google's current free tier, and the run just logs it if not). Only public category and product names are sent; on the free tier Google may use them to improve its models. |
 
 Turn the scheduled workflows back on. Sync, Discover and Keep-alive were turned off after the first push,
 so they wouldn't fail before the site and secrets existed. Either run this
@@ -157,9 +157,15 @@ The workflows:
   **Also search Google through Gemini** ticked to try the Gemini search outside its weekly turn.
 - `keepalive.yml`: monthly; GitHub pauses scheduled workflows after 60 days without repository activity,
   and this re-enables them.
-- `categorize.yml`: weekly; asks Gemini about shop categories the rules could not map or whose products
-  disagree with them. Does nothing without `GEMINI_API_KEY`. Answers show as "(AI)" under
-  **Admin → Category mapping**, where **Reset AI mappings** undoes them; a mapping by hand always wins.
+- `categorize.yml`: daily; asks Gemini for the category of every product not answered yet (100 per
+  request, up to 500 requests a run, stopping at the free daily limit), and about shop categories the rules
+  could not map or whose products disagree with them. An answer wins over the keyword rules; a product it
+  finds no category for (e.g. a menu label scraped as a product) gets none. Does nothing without
+  `GEMINI_API_KEY`. Shop category answers show as "(AI)" under **Admin → Category mapping**, where
+  **Reset AI mappings** undoes all AI answers.
+- Category keywords (`data/categories.json`) are brought into the database on every start, and the daily
+  maintenance re-sorts the products with them. Keywords marked `!` count only in shop category names,
+  not in product names (`scripts/name-weak.ts` marks them from reviewed products).
 - `ci.yml`: typecheck, tests and build on every push.
 
 ## 7. Optional: "Sync now" and "Run discovery now" buttons

@@ -1,22 +1,22 @@
 /**
- * The AI category review queue (see worker/categorize.ts). Deliberately small: only what the keyword
- * rules cannot settle is ever sent, and each item is looked at once.
+ * The AI category review queue (see worker/categorize.ts). Every item is looked at once.
  *
  *  - Shop categories the rules could not map, or whose product names often contradict their mapping.
  *    Reviewed once (ai_checked_at); admin mappings are never sent.
- *  - Products in a mixed shop category whose name the rules cannot read. Answered once:
- *    ai_category_id holds the answer, or 0 for "none of the categories".
+ *  - Every product, once: keyword rules misread too many names ("kafe" is coffee or brown, "LED" a lamp
+ *    or a screen), so the AI sorts each product by its name, shop and shop category. ai_category_id
+ *    holds the answer, or 0 for "none of the categories". Most clicked and most shown products first;
+ *    new products join the queue as they are synced. Until answered, the rules decide.
  */
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
-import { resolveProductCategory } from "@/shared/categorize";
 import type { z } from "zod";
 import type { categoryReviewRequest } from "@/shared/api";
-import { getCategoryResolver, invalidateCategorizer } from "./categories";
+import { invalidateCategorizer } from "./categories";
 import { syncProductCategories } from "./shops";
 
 const MAX_CATEGORIES = 60;
-const MAX_PRODUCTS = 200;
+const MAX_PRODUCTS = 1000;
 /** Share of contradicting product names that queues a mapped shop category. */
 const CONFLICT_SHARE = 0.3;
 const MIN_PRODUCTS = 5;
@@ -48,19 +48,17 @@ export async function getReviewQueue() {
     for (const r of rows) samples.set(r.sc, [...(samples.get(r.sc) ?? []), r.name.slice(0, 120)]);
   }
 
-  // Products in mixed shop categories that the rules cannot place by name.
-  const { categorizer, noVetoTops } = await getCategoryResolver();
-  const candidates = await db
-    .select({ id: schema.products.id, name: schema.products.name, shop: schema.shops.name })
-    .from(schema.products)
-    .innerJoin(schema.shopCategories, eq(schema.shopCategories.id, schema.products.shopCategoryId))
-    .innerJoin(schema.shops, eq(schema.shops.id, schema.products.shopId))
-    .where(and(eq(schema.shopCategories.mixed, true), eq(schema.products.active, true), sql`${schema.products.aiCategoryId} IS NULL`))
-    .limit(MAX_PRODUCTS * 10);
-  const products = candidates
-    .filter((p) => resolveProductCategory(categorizer, { mapped: null, name: p.name }, noVetoTops).categoryId == null)
-    .slice(0, MAX_PRODUCTS)
-    .map((p) => ({ id: p.id, name: p.name.slice(0, 160), shop: p.shop }));
+  // Every product not answered yet.
+  const products = (
+    await db
+      .select({ id: schema.products.id, name: schema.products.name, shop: schema.shops.name, path: schema.shopCategories.path })
+      .from(schema.products)
+      .innerJoin(schema.shops, eq(schema.shops.id, schema.products.shopId))
+      .leftJoin(schema.shopCategories, eq(schema.shopCategories.id, schema.products.shopCategoryId))
+      .where(and(eq(schema.products.active, true), isNull(schema.products.aiCategoryId)))
+      .orderBy(desc(schema.products.clicks), desc(schema.products.highlightScore), desc(schema.products.id))
+      .limit(MAX_PRODUCTS)
+  ).map((p) => ({ id: p.id, name: p.name.slice(0, 160), shop: p.shop, path: p.path?.slice(0, 160) ?? null }));
 
   return {
     categories: cats.map((c) => ({ id: c.id, parentId: c.parentId, name: `${c.nameEn} / ${c.nameSq}` })),
@@ -88,21 +86,22 @@ export async function applyReview(input: z.output<typeof categoryReviewRequest>)
     touched.push(c.id);
   }
 
-  // 0 = "the AI looked and found no fitting category": not asked again, rules decide.
+  // 0 = "the AI looked and found no fitting category": not asked again, and the product gets none.
   const byAnswer = new Map<number, number[]>();
   for (const p of input.products) {
     const answer = ok(p.categoryId) ?? 0;
     byAnswer.set(answer, [...(byAnswer.get(answer) ?? []), p.id]);
   }
+  let answered = 0;
   for (const [answer, ids] of byAnswer) {
-    await db.update(schema.products).set({ aiCategoryId: answer }).where(inArray(schema.products.id, ids));
+    const [res] = (await db.execute(sql`
+      UPDATE products SET ai_category_id = ${answer}, category_id = ${answer || null}
+      WHERE id IN (${sql.join(ids.map((i) => sql`${i}`), sql`, `)})`)) as unknown as [{ changedRows?: number }];
+    answered += res.changedRows ?? 0;
   }
 
   invalidateCategorizer();
-  const productScIds = input.products.length
-    ? (await db.selectDistinct({ sc: schema.products.shopCategoryId }).from(schema.products).where(inArray(schema.products.id, input.products.map((p) => p.id)))).flatMap((r) => (r.sc ? [r.sc] : []))
-    : [];
-  const scope = [...new Set([...touched, ...productScIds])];
-  const changed = scope.length ? await syncProductCategories(undefined, scope) : 0;
+  // Answered products already have their category; reviewed shop categories re-sort their products.
+  const changed = (touched.length ? await syncProductCategories(undefined, touched) : 0) + answered;
   return { categories: touched.length, products: input.products.length, changed };
 }

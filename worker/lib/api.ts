@@ -81,7 +81,7 @@ export const api = {
     call<{
       categories: { id: number; parentId: number | null; name: string }[];
       shopCategories: { id: number; shop: string; path: string; products: number; samples: string[] }[];
-      products: { id: number; name: string; shop: string }[];
+      products: { id: number; name: string; shop: string; path: string | null }[];
     }>("GET", "/category-review"),
   categoryReviewAnswers: (req: CategoryReviewRequest) => call<{ categories: number; products: number; changed: number }>("POST", "/category-review", req),
 };

@@ -99,10 +99,43 @@ describe("categorizer", () => {
       const r = resolveProductCategory(cat, { mapped: null, name: "155/12 – Komplet me 3 meshkuj filetimi DIN 352" });
       expect(r.categoryId).toBeNull();
     });
+    it("leaves a product the AI found no category for without one", () => {
+      const r = resolveProductCategory(cat, { mapped: id("power-tools"), ai: 0, name: "Shtëpi & Zyre" });
+      expect(r.categoryId).toBeNull();
+    });
     it("lets an AI answer win", () => {
       const r = resolveProductCategory(cat, { mapped: id("power-tools"), ai: id("toys"), name: "x" });
       expect(r.categoryId).toBe(id("toys"));
     });
+  });
+
+  // Live products that the review of December 2026 found in clearly wrong categories (by name alone).
+  // The rules may leave them open for the AI; they must not put them in that wrong department.
+  it.each([
+    ["Shampanjë Dom Pérignon Rosé Vintage 2008 0.75L", "beauty"],
+    ["Shampanjë Dom Pérignon Rosé Vintage 2008 0.75L", "gifts-flowers"],
+    ["Pianure Elektrike Miele KM 6521 FR", "hobbies"],
+    ["Pianure Elektrike Miele KM 6521 FR", "tools-diy"],
+    ["Përpunues Ushqimi Multifunksional 10 në 1", "grocery"],
+    ["Lëkurë origjinale ngjyrë kafe", "grocery"],
+    ["Kabllo për ventilatorë të pajisjeve Noctua NA-SEC1", "tools-diy"],
+    ["HP EliteDisplay E243i, 24″ FHD+ IPS LED", "home-garden"],
+    ["Filtër privatësie për laptop Natec, 15.6\"", "auto-moto"],
+    ["Nuxe Men Gel Douche Multi-Usages", "fashion"],
+    ["Samsung Galaxy Watch Ultra 47mm", "fashion"],
+  ])("does not put %s in %s", (name, dept) => {
+    const m = cat.matchProductName(name);
+    expect(m ? slugOf({ categoryId: cat.topOf(m.categoryId)! }) : null).not.toBe(dept);
+  });
+
+  it("matches word endings, not other words that start the same", () => {
+    expect(slugOf(cat.matchPath("Këpucët e grave"))).toBe("shoes");
+    expect(slugOf(cat.matchPath("Shampo"))).toBe("haircare");
+    expect(slugOf(cat.matchPath("Shampanjë"))).not.toBe("haircare");
+  });
+
+  it("still reads words that are unreliable in names in shop category paths", () => {
+    expect(slugOf(cat.matchPath("Ushqime > Pasta"))).toBe("food");
   });
 
   it("returns null for unknown categories", () => {

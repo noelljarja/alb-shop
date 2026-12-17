@@ -196,8 +196,8 @@ export async function ingestProducts(input: ProductsInput) {
           priceAll: sql`VALUES(price_all)`,
           inStock: sql`VALUES(in_stock)`,
           shopCategoryId: sql`VALUES(shop_category_id)`,
-          // An AI answer wins (0 = the AI found nothing fitting: the rules decide).
-          categoryId: sql`COALESCE(NULLIF(ai_category_id, 0), VALUES(category_id))`,
+          // An AI answer wins; 0 = the AI found no fitting category (e.g. a menu label scraped as a product).
+          categoryId: sql`IF(ai_category_id IS NULL, VALUES(category_id), NULLIF(ai_category_id, 0))`,
           lastRunId: sql`VALUES(last_run_id)`,
           lastSeenAt: sql`NOW()`,
           active: sql`1`,
