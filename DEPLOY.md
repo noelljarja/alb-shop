@@ -163,7 +163,8 @@ The workflows:
   finds no category for (e.g. a menu label scraped as a product) gets none. Does nothing without
   `GEMINI_API_KEY`. Shop category answers show as "(AI)" under **Admin → Category mapping**, where
   **Reset AI mappings** undoes all AI answers.
-- Category keywords (`data/categories.json`) are brought into the database on every start, and the daily
+- Category names and keywords (`data/categories.json`) are brought into the database on start when their
+  entry in the file changed; edits made in admin stay until then. The daily
   maintenance re-sorts the products with them. Keywords marked `!` count only in shop category names,
   not in product names (`scripts/name-weak.ts` marks them from reviewed products).
 - `ci.yml`: typecheck, tests and build on every push.
