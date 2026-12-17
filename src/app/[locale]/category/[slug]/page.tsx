@@ -22,7 +22,7 @@ export default async function CategoryPage({ params, searchParams }: { params: P
   if (!cat) notFound();
   const t = await getTranslations("category");
   return (
-    <div className="space-y-5">
+    <div className="page-enter space-y-5">
       <div>
         {cat.parent && (
           <Link href={`/category/${cat.parent.slug}`} className="text-sm text-stone-500 hover:text-secondary-deep">← {catName(cat.parent, locale)}</Link>

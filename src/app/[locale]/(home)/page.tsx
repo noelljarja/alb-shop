@@ -41,7 +41,7 @@ export default async function Home({
   const topCats = tree.top.filter((c) => c.count > 0);
 
   return (
-    <div className="space-y-12">
+    <div className="page-enter space-y-12">
       <TrackPage kind="home" />
       <section className="relative overflow-hidden rounded-3xl bg-ink px-6 py-12 text-white md:px-12 md:py-16">
         <div className="relative">
@@ -113,7 +113,6 @@ export default async function Home({
             country: t("home.filterCountry"),
             category: t("home.filterCategory"),
             all: t("home.all"),
-            loading: t("home.loading"),
           }}
         >
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">

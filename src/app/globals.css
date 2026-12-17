@@ -9,3 +9,72 @@
   --color-secondary-deep: #e54e24; /* link text and hover: 6.4:1 on white */
   --color-ink: #161414; /* text */
 }
+
+/* Page changes: the bar starts on click (NavigationProgress), a skeleton holds the place of the new page
+   (loading.tsx), then the page slides in. When only filters or paging change, the old results dim. */
+.nav-progress {
+  transform-origin: left;
+  animation: nav-progress 12s cubic-bezier(0.05, 0.75, 0.1, 1) both;
+}
+/* Short delay, so that the label does not flash on quick pages. */
+.nav-label {
+  animation: fade-in 150ms ease-out 120ms backwards;
+}
+a,
+button {
+  -webkit-tap-highlight-color: rgb(65 100 254 / 0.2);
+}
+a:active,
+button:active,
+[data-pending] {
+  opacity: 0.6;
+}
+[data-pending] {
+  cursor: progress;
+}
+.page-enter {
+  animation: page-enter 300ms ease-out backwards;
+}
+.skeleton {
+  /* Short delay: a page that is ready at once should not flash its skeleton. */
+  animation:
+    fade-in 150ms ease-out 80ms backwards,
+    skeleton-pulse 1.4s ease-in-out 300ms infinite;
+}
+[data-results] {
+  transition: opacity 200ms;
+}
+html[data-navigating="same"] [data-results] {
+  opacity: 0.4;
+  pointer-events: none;
+}
+@keyframes nav-progress {
+  from {
+    transform: scaleX(0.02);
+  }
+  to {
+    transform: scaleX(0.95);
+  }
+}
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes skeleton-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-enter,
+  .skeleton {
+    animation: none;
+  }
+}

@@ -6,8 +6,9 @@ const DESKTOP = "(min-width: 1024px)"; // Tailwind `lg`
 /**
  * The search filter panel as a <details>: closed by default on small screens, always open from `lg` up.
  * Server-rendered closed (mobile first); opened on mount when the screen is wide.
+ * A new `resetKey` (other filters) closes it again on small screens, so that the results are in view.
  */
-export function FiltersDetails({ summary, children }: { summary: React.ReactNode; children: React.ReactNode }) {
+export function FiltersDetails({ summary, resetKey, children }: { summary: React.ReactNode; resetKey?: string; children: React.ReactNode }) {
   const ref = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
     const mq = window.matchMedia(DESKTOP);
@@ -17,7 +18,7 @@ export function FiltersDetails({ summary, children }: { summary: React.ReactNode
     sync();
     mq.addEventListener("change", sync);
     return () => mq.removeEventListener("change", sync);
-  }, []);
+  }, [resetKey]);
 
   return (
     <details ref={ref} className="group rounded-xl border border-stone-200 bg-white text-sm">

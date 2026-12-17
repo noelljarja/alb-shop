@@ -13,5 +13,9 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 export default async function SearchPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return <SearchView raw={await searchParams} path="/search" />;
+  return (
+    <div className="page-enter">
+      <SearchView raw={await searchParams} path="/search" />
+    </div>
+  );
 }

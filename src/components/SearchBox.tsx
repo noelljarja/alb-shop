@@ -1,7 +1,8 @@
+import Form from "next/form";
 import { useLocale, useTranslations } from "next-intl";
 import { getPathname } from "@/i18n/navigation";
 
-/** Plain GET form, works without JavaScript. */
+/** GET form: navigates without a full reload, and still works without JavaScript. */
 export function SearchBox({
   defaultValue,
   compact = false,
@@ -12,9 +13,8 @@ export function SearchBox({
   const t = useTranslations("search");
   const locale = useLocale();
   return (
-    <form
+    <Form
       action={getPathname({ href: "/search", locale })}
-      method="get"
       role="search"
       className="relative flex w-full"
     >
@@ -32,6 +32,6 @@ export function SearchBox({
       >
         {t("button")}
       </button>
-    </form>
+    </Form>
   );
 }

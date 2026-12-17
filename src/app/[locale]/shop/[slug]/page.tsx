@@ -21,7 +21,7 @@ export default async function ShopPage({ params, searchParams }: { params: Promi
   const t = await getTranslations();
   const description = locale === "en" ? shop.descriptionEn ?? shop.descriptionSq : shop.descriptionSq ?? shop.descriptionEn;
   return (
-    <div className="space-y-6">
+    <div className="page-enter space-y-6">
       <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-stone-200 bg-white p-5">
         <ShopLogo src={shop.logoUrl} name={shop.name} size={56} />
         <div className="min-w-0 flex-1">

@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { Footer, Header } from "@/components/Header";
 import { Analytics } from "@/components/Analytics";
+import { NavigationProgress } from "@/components/NavigationProgress";
 import "../globals.css";
 
 const SITE = process.env.SITE_URL ?? "http://localhost:3000";
@@ -30,6 +31,9 @@ export default async function LocaleLayout({ children, params }: { children: Rea
     <html lang={locale}>
       <body className="min-h-screen bg-canvas text-ink antialiased">
         <NextIntlClientProvider>
+          <Suspense>
+            <NavigationProgress />
+          </Suspense>
           <Suspense>
             <Header />
           </Suspense>

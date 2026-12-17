@@ -12,7 +12,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
   setRequestLocale(locale);
   const t = await getTranslations("about");
   return (
-    <div className="mx-auto max-w-2xl space-y-4 rounded-2xl border border-stone-200 bg-white p-6 text-stone-700">
+    <div className="page-enter mx-auto max-w-2xl space-y-4 rounded-2xl border border-stone-200 bg-white p-6 text-stone-700">
       <TrackPage kind="other" pageKey="about" />
       <h1 className="text-2xl font-bold text-ink">{t("title")}</h1>
       <p>{t("body1")}</p>

@@ -24,7 +24,7 @@ export function HomeShopFilters({
 }: Filter & {
   countries: Option[];
   categories: Option[];
-  labels: { country: string; category: string; all: string; loading: string };
+  labels: { country: string; category: string; all: string };
   children: React.ReactNode;
 }) {
   const router = useRouter();
@@ -73,18 +73,10 @@ export function HomeShopFilters({
     <>
       {row(labels.country, "country", countries, "border-primary bg-primary text-white", "mb-4")}
       {row(labels.category, "category", categories, "border-secondary bg-secondary text-white", "mb-6")}
-      <div className="relative" aria-busy={pending || undefined}>
+      <div aria-busy={pending || undefined}>
         <div className={`transition-opacity duration-200 ${pending ? "pointer-events-none opacity-40" : "opacity-100"}`}>
           {children}
         </div>
-        {pending && (
-          <div role="status" className="absolute inset-x-0 top-8 flex justify-center">
-            <span className="flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm text-stone-600 shadow">
-              <span aria-hidden className="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-              {labels.loading}
-            </span>
-          </div>
-        )}
       </div>
     </>
   );

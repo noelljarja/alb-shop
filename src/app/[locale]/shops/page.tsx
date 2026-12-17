@@ -23,7 +23,7 @@ export default async function ShopsPage({ params, searchParams }: { params: Prom
   await getLocale();
   const [tree, shops] = await Promise.all([getCategoryTree(), getShopOverview({ country, category: sp.category, highlights: 4 })]);
   return (
-    <div className="space-y-5">
+    <div className="page-enter space-y-5">
       <TrackPage kind="other" pageKey="shops" />
       <div>
         <h1 className="text-2xl font-bold">{t("shops.title")}</h1>
@@ -37,7 +37,7 @@ export default async function ShopsPage({ params, searchParams }: { params: Prom
           </Link>
         ))}
       </div>
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div data-results className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {shops.map((s) => (
           <ShopCard key={s.id} shop={s} categories={tree.byId} />
         ))}

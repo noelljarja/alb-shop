@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "@/i18n/navigation";
 
 /**
@@ -9,7 +9,9 @@ import { usePathname } from "@/i18n/navigation";
  */
 export function HeaderSearch({ children }: { children: React.ReactNode }) {
   // usePathname from next-intl returns the path without the locale prefix: "/" on / and /en.
-  const isHome = usePathname() === "/";
+  const pathname = usePathname();
+  const isHome = pathname === "/";
+  const ref = useRef<HTMLDivElement>(null);
   const [heroVisible, setHeroVisible] = useState(isHome);
 
   useEffect(() => {
@@ -17,24 +19,42 @@ export function HeaderSearch({ children }: { children: React.ReactNode }) {
       setHeroVisible(false);
       return;
     }
-    const el = document.getElementById("home-search");
-    if (!el) {
-      setHeroVisible(false);
-      return;
-    }
-    // The sticky header (~64px) covers the top of the viewport. On mobile, showing the search makes
-    // the header taller and pushes the page down; a larger margin once shown keeps that shift from
-    // flipping the state straight back (hysteresis).
-    const io = new IntersectionObserver(([entry]) => setHeroVisible(entry.isIntersecting), {
-      rootMargin: heroVisible ? "-64px 0px 0px 0px" : "-128px 0px 0px 0px",
+    let io: IntersectionObserver | undefined;
+    const watch = () => {
+      const el = document.getElementById("home-search");
+      // While the page streams in, React keeps finished parts in a hidden element first.
+      if (!el || el.closest("[hidden]")) return false;
+      // The sticky header (~64px) covers the top of the viewport. On mobile, showing the search makes
+      // the header taller and pushes the page down; a larger margin once shown keeps that shift from
+      // flipping the state straight back (hysteresis).
+      io = new IntersectionObserver(([entry]) => setHeroVisible(entry.isIntersecting), {
+        rootMargin: heroVisible ? "-64px 0px 0px 0px" : "-128px 0px 0px 0px",
+      });
+      io.observe(el);
+      return true;
+    };
+    if (watch()) return () => io?.disconnect();
+    // The skeleton is still shown (loading.tsx): stay hidden and wait for the real search box.
+    setHeroVisible(true);
+    const mo = new MutationObserver(() => {
+      if (watch()) mo.disconnect();
     });
-    io.observe(el);
-    return () => io.disconnect();
+    mo.observe(document.body, { childList: true, subtree: true });
+    return () => {
+      mo.disconnect();
+      io?.disconnect();
+    };
   }, [isHome, heroVisible]);
+
+  // The header stays between pages: do not keep an old search text once the visitor leaves the results.
+  useEffect(() => {
+    if (pathname !== "/search") ref.current?.querySelector("form")?.reset();
+  }, [pathname]);
 
   const hidden = isHome && heroVisible;
   return (
     <div
+      ref={ref}
       aria-hidden={hidden || undefined}
       inert={hidden || undefined}
       className={`order-3 w-full transition-opacity duration-300 md:order-none md:flex-1 ${
