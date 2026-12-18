@@ -274,7 +274,7 @@ export async function finishRun(input: FinishInput) {
     const [{ count }] = await db
       .select({ count: sql<number>`COUNT(*)` })
       .from(schema.products)
-      .where(and(eq(schema.products.shopId, shop.id), eq(schema.products.active, true)));
+      .where(and(eq(schema.products.shopId, shop.id), eq(schema.products.active, true), eq(schema.products.inStock, true)));
     await db
       .update(schema.shops)
       .set({

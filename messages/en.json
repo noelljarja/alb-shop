@@ -28,7 +28,6 @@
     "price": "Price (ALL)",
     "min": "Min",
     "max": "Max",
-    "inStock": "In stock only",
     "onSale": "On sale only",
     "apply": "Apply",
     "clear": "Clear filters",

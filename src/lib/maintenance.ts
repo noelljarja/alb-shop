@@ -31,11 +31,11 @@ export async function refreshHighlights(shopId?: number): Promise<number> {
   return affected(r as Exec);
 }
 
-/** Recount active products per shop. */
+/** Recount the products each shop shows (active and in stock). */
 export async function refreshProductCounts(): Promise<void> {
   await db.execute(sql`
     UPDATE shops s
-    LEFT JOIN (SELECT shop_id, COUNT(*) AS n FROM products WHERE active = 1 GROUP BY shop_id) c ON c.shop_id = s.id
+    LEFT JOIN (SELECT shop_id, COUNT(*) AS n FROM products WHERE active = 1 AND in_stock = 1 GROUP BY shop_id) c ON c.shop_id = s.id
     SET s.product_count = COALESCE(c.n, 0)`);
 }
 

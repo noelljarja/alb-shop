@@ -87,7 +87,7 @@ export async function getCategoryTree(): Promise<{ top: (CategoryWithCount & { c
     .select({ categoryId: products.categoryId, n: sql<number>`COUNT(*)` })
     .from(products)
     .innerJoin(shops, eq(shops.id, products.shopId))
-    .where(and(eq(products.active, true), eq(shops.status, "active")))
+    .where(and(eq(products.active, true), eq(products.inStock, true), eq(shops.status, "active")))
     .groupBy(products.categoryId);
   const countMap = new Map(counts.map((c) => [c.categoryId, Number(c.n)]));
   const popularity = new Map(await getCategoryPopularity().catch(() => [] as [number, number][]));
@@ -127,7 +127,6 @@ export interface SearchParams {
   country?: Country;
   minPrice?: number;
   maxPrice?: number;
-  inStock?: boolean;
   onSale?: boolean;
   sort?: "relevance" | "price_asc" | "price_desc" | "newest" | "popular";
   page?: number;
@@ -174,11 +173,10 @@ export interface SearchResult {
 export async function searchProducts(p: SearchParams): Promise<SearchResult> {
   const pageSize = Math.min(Math.max(1, p.pageSize ?? 25), 150);
   const page = Math.max(1, Math.min(p.page ?? 1, 200));
-  const base: SQL[] = [eq(products.active, true), eq(shops.status, "active")];
+  const base: SQL[] = [eq(products.active, true), eq(products.inStock, true), eq(shops.status, "active")];
   const text = p.q ? textConditions(p.q) : { where: null, score: null };
   if (text.where) base.push(text.where);
   if (p.country) base.push(eq(shops.country, p.country));
-  if (p.inStock) base.push(eq(products.inStock, true));
   if (p.onSale) base.push(sql`${products.salePrice} IS NOT NULL`);
   if (p.minPrice != null) base.push(sql`${products.priceAll} >= ${p.minPrice}`);
   if (p.maxPrice != null) base.push(sql`${products.priceAll} <= ${p.maxPrice}`);
@@ -285,7 +283,7 @@ export async function getShopOverview(opts: { country?: Country; category?: stri
   if (opts.category) {
     catIds = await categoryIdsFor(opts.category);
     if (!catIds) return [];
-    conds.push(sql`EXISTS (SELECT 1 FROM products p WHERE p.shop_id = ${shops.id} AND p.active = 1 AND p.category_id IN (${sql.join(catIds.map((i) => sql`${i}`), sql`, `)}))`);
+    conds.push(sql`EXISTS (SELECT 1 FROM products p WHERE p.shop_id = ${shops.id} AND p.active = 1 AND p.in_stock = 1 AND p.category_id IN (${sql.join(catIds.map((i) => sql`${i}`), sql`, `)}))`);
   }
   const shopRows = await db
     .select()
@@ -299,7 +297,7 @@ export async function getShopOverview(opts: { country?: Country; category?: stri
   const catCounts = await db
     .select({ shopId: products.shopId, categoryId: products.categoryId, n: sql<number>`COUNT(*)` })
     .from(products)
-    .where(and(eq(products.active, true), inArray(products.shopId, ids), sql`${products.categoryId} IS NOT NULL`))
+    .where(and(eq(products.active, true), eq(products.inStock, true), inArray(products.shopId, ids), sql`${products.categoryId} IS NOT NULL`))
     .groupBy(products.shopId, products.categoryId);
 
   const n = opts.highlights ?? 4;
@@ -310,7 +308,7 @@ export async function getShopOverview(opts: { country?: Country; category?: stri
              p.in_stock AS inStock, p.brand, p.shop_id AS shopId,
              ROW_NUMBER() OVER (PARTITION BY p.shop_id ORDER BY p.highlight_score DESC, p.in_stock DESC, (p.image_url IS NOT NULL) DESC, p.id DESC) AS rn
       FROM products p
-      WHERE p.active = 1 AND p.shop_id IN (${sql.join(ids.map((i) => sql`${i}`), sql`, `)}) ${catFilter}
+      WHERE p.active = 1 AND p.in_stock = 1 AND p.shop_id IN (${sql.join(ids.map((i) => sql`${i}`), sql`, `)}) ${catFilter}
     ) t WHERE t.rn <= ${n}`);
 
   const byShop = new Map(shopRows.map((s) => [s.id, s]));
@@ -346,7 +344,7 @@ export async function getShopBySlug(slug: string) {
 
 export async function getSiteStats() {
   const [[p], [s]] = await Promise.all([
-    db.select({ n: sql<number>`COUNT(*)` }).from(products).innerJoin(shops, eq(shops.id, products.shopId)).where(and(eq(products.active, true), eq(shops.status, "active"))),
+    db.select({ n: sql<number>`COUNT(*)` }).from(products).innerJoin(shops, eq(shops.id, products.shopId)).where(and(eq(products.active, true), eq(products.inStock, true), eq(shops.status, "active"))),
     db.select({ n: sql<number>`COUNT(*)` }).from(shops).where(and(eq(shops.status, "active"), sql`${shops.productCount} > 0`)),
   ]);
   return { products: Number(p.n), shops: Number(s.n) };

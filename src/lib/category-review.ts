@@ -3,7 +3,7 @@
  *
  *  - Shop categories the rules could not map, or whose product names often contradict their mapping.
  *    Reviewed once (ai_checked_at); admin mappings are never sent.
- *  - Every product, once: keyword rules misread too many names ("kafe" is coffee or brown, "LED" a lamp
+ *  - Every product on show (active and in stock), once: keyword rules misread too many names ("kafe" is coffee or brown, "LED" a lamp
  *    or a screen), so the AI sorts each product by its name, shop and shop category. ai_category_id
  *    holds the answer, or 0 for "none of the categories". Most clicked and most shown products first;
  *    new products join the queue as they are synced. Until answered, the rules decide.
@@ -55,7 +55,8 @@ export async function getReviewQueue() {
       .from(schema.products)
       .innerJoin(schema.shops, eq(schema.shops.id, schema.products.shopId))
       .leftJoin(schema.shopCategories, eq(schema.shopCategories.id, schema.products.shopCategoryId))
-      .where(and(eq(schema.products.active, true), isNull(schema.products.aiCategoryId)))
+      // Out-of-stock products are not shown, so they wait until they are back in stock.
+      .where(and(eq(schema.products.active, true), eq(schema.products.inStock, true), isNull(schema.products.aiCategoryId)))
       .orderBy(desc(schema.products.clicks), desc(schema.products.highlightScore), desc(schema.products.id))
       .limit(MAX_PRODUCTS)
   ).map((p) => ({ id: p.id, name: p.name.slice(0, 160), shop: p.shop, path: p.path?.slice(0, 160) ?? null }));

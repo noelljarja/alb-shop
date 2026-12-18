@@ -27,7 +27,6 @@ export function parseSearchParams(raw: Raw): SearchParams {
     country: COUNTRIES.includes(country as Country) ? (country as Country) : undefined,
     minPrice: num(first(raw.min)),
     maxPrice: num(first(raw.max)),
-    inStock: first(raw.stock) === "1",
     onSale: first(raw.sale) === "1",
     sort: SORTS.includes(sort as (typeof SORTS)[number]) ? (sort as SearchParams["sort"]) : undefined,
     page: num(first(raw.page)),
@@ -55,7 +54,6 @@ export async function SearchView({ raw, path, fixed = {} }: { raw: Raw; path: st
     country: params.country,
     min: params.minPrice,
     max: params.maxPrice,
-    stock: params.inStock,
     sale: params.onSale,
     sort: raw.sort ? params.sort : undefined,
     per: params.pageSize,
@@ -67,7 +65,6 @@ export async function SearchView({ raw, path, fixed = {} }: { raw: Raw; path: st
     current.shop,
     params.country,
     params.minPrice !== undefined || params.maxPrice !== undefined,
-    params.inStock,
     params.onSale,
   ].filter(Boolean).length;
   const href = (over: Record<string, string | number | boolean | undefined>) => action + qs({ ...current, ...over, page: over.page });
@@ -194,9 +191,6 @@ export async function SearchView({ raw, path, fixed = {} }: { raw: Raw; path: st
             </div>
           </div>
 
-          <label className="flex items-center gap-2">
-            <input type="checkbox" name="stock" value="1" defaultChecked={params.inStock} className="accent-primary" /> {t("search.inStock")}
-          </label>
           <label className="flex items-center gap-2">
             <input type="checkbox" name="sale" value="1" defaultChecked={params.onSale} className="accent-primary" /> {t("search.onSale")}
           </label>
