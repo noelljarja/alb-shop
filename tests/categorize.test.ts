@@ -150,6 +150,9 @@ describe("categorizer", () => {
     ["Helmet për skijim / Marker Bino Pink", "motorcycles"],
     ["Helmet për ciklizëm / SCOTT SUPRA ROAD", "motorcycles"],
     ["SET RROTA MOERMAN RP-B-17837", "tires"],
+    ["Motorr Vibrimi - Dridhja per iPhone 8", "motorcycles"],
+    ["MOTORR rrotullues TOTAL 1600 W", "motorcycles"],
+    ["Vaj motorri 5W-40 4L", "motorcycles"],
   ])("does not put %s in %s", (name, slug) => {
     expect(slugOf(cat.matchPath(name))).not.toBe(slug);
     expect(slugOf(cat.matchProductName(name))).not.toBe(slug);
