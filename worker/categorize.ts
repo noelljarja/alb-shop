@@ -5,7 +5,9 @@
  * Actions (categorize.yml) or locally:
  *   npx tsx worker/categorize.ts
  *
- * Env: WORKER_API_URL, WORKER_TOKEN, GEMINI_API_KEY, GEMINI_MODEL (default gemini-flash-lite-latest),
+ * Env: WORKER_API_URL, WORKER_TOKEN, GEMINI_API_KEY,
+ *      GEMINI_MODEL: models to use, comma-separated (default gemini-3.5-flash-lite,gemini-3.6-flash). The
+ *      next one is asked only while the one before is overloaded or unavailable.
  *      MAX_REQUESTS (default 10): the Gemini requests one run may make; 100 products each.
  *      PAUSE_MS (default 4500): pause between requests.
  * Stops quietly at the free tier's daily limit; the next day's run continues. While Gemini is overloaded
@@ -16,7 +18,9 @@ import "dotenv/config";
 import { appendFileSync } from "node:fs";
 
 const KEY = process.env.GEMINI_API_KEY ?? "";
-const MODEL = process.env.GEMINI_MODEL || "gemini-flash-lite-latest";
+const MODELS = (process.env.GEMINI_MODEL || "gemini-3.5-flash-lite,gemini-3.6-flash").split(",").map((m) => m.trim()).filter(Boolean);
+/** The model in use: moves to the next one when this one is overloaded or unavailable, back to the first after a wait. */
+let modelIndex = 0;
 const MAX_REQUESTS = Number(process.env.MAX_REQUESTS ?? 10);
 const CATEGORY_BATCH = 20;
 const PRODUCT_BATCH = 100;
@@ -57,7 +61,7 @@ async function gemini<T>(prompt: string, schema: object): Promise<T> {
     let status = 0;
     let raw = "";
     try {
-      const res = await ask(prompt, schema);
+      const res = await ask(prompt, schema, MODELS[modelIndex]);
       status = res.status;
       raw = await res.text();
     } catch (err) {
@@ -70,7 +74,14 @@ async function gemini<T>(prompt: string, schema: object): Promise<T> {
       await sleep(RATE_WAIT_MS);
       continue;
     }
+    // Overloaded, or a model this key cannot use (any more): try the next model at once.
+    if ((status === 0 || status >= 500 || status === 404) && modelIndex < MODELS.length - 1) {
+      console.log(`${MODELS[modelIndex]} did not answer (${status || raw}); trying ${MODELS[modelIndex + 1]}`);
+      modelIndex++;
+      continue;
+    }
     if (status === 0 || status >= 500) {
+      modelIndex = 0;
       if (busyWaits >= MAX_BUSY_WAITS) throw new StopForNow(`Gemini is not available right now (${status || raw})`);
       busyWaits++;
       console.log(`Gemini did not answer (${status || raw}); trying again in ${BUSY_WAIT_MS / 60_000} minutes`);
@@ -102,8 +113,8 @@ async function orSkip<T>(batch: Promise<T[]>): Promise<T[]> {
   }
 }
 
-function ask(prompt: string, schema: object) {
-  return fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
+function ask(prompt: string, schema: object, model: string) {
+  return fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
     method: "POST",
     headers: { "x-goog-api-key": KEY, "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -186,7 +197,7 @@ async function main() {
   // Imported only now: it exits when WORKER_TOKEN is missing.
   const { api } = await import("./lib/api");
   const queue = await api.categoryReview();
-  console.log(`Queue: ${queue.shopCategories.length} shop categories, ${queue.products.length}${queue.products.length >= 1000 ? "+" : ""} products (model ${MODEL})`);
+  console.log(`Queue: ${queue.shopCategories.length} shop categories, ${queue.products.length}${queue.products.length >= 1000 ? "+" : ""} products (models ${MODELS.join(", ")})`);
   const validIds = new Set(queue.categories.map((c) => c.id));
   const clean = <T extends { categoryId: number | null }>(a: T): T => ({ ...a, categoryId: a.categoryId != null && validIds.has(a.categoryId) ? a.categoryId : null });
 
