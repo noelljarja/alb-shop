@@ -350,8 +350,6 @@
           "luggage",
           "!rrip",
           "belt",
-          "!syze",
-          "sunglasses",
           "!kapele",
           "hat",
           "!shall",
@@ -407,6 +405,24 @@
           "swimwear",
           "!bikini"
         ]
+      },
+      {
+        "slug": "eyewear",
+        "nameSq": "Syze",
+        "nameEn": "Eyewear",
+        "keywords": [
+          "syze",
+          "syze dielli",
+          "syze optike",
+          "sunglasses",
+          "eyeglasses",
+          "eyewear",
+          "glasses",
+          "optike",
+          "optical",
+          "korniza syzesh",
+          "frames"
+        ]
       }
     ]
   },
@@ -455,7 +471,14 @@
           "играчка",
           "едукативни играчки",
           "возила за деца",
-          "плишани"
+          "плишани",
+          "motocikleta per femije",
+          "motocikleta elektrike per femije",
+          "motor per femije",
+          "makine elektrike per femije",
+          "makina per femije",
+          "ride on",
+          "trotinet per femije"
         ]
       },
       {
@@ -941,7 +964,11 @@
           "faucet",
           "sanitari",
           "sanitary",
-          "dush banje"
+          "dush banje",
+          "filter uji",
+          "filtra uji",
+          "filter rubineti",
+          "water filter"
         ]
       },
       {
@@ -960,6 +987,30 @@
           "material ndertimi",
           "building material",
           "!silikon"
+        ]
+      },
+      {
+        "slug": "workwear-safety",
+        "nameSq": "Veshje pune & siguri",
+        "nameEn": "Workwear & Safety",
+        "keywords": [
+          "veshje pune",
+          "workwear",
+          "kaske pune",
+          "kaske mbrojtese",
+          "helmete mbrojtese",
+          "helmete industriale",
+          "helmet industrial",
+          "doreza pune",
+          "work gloves",
+          "kepuce pune",
+          "safety shoes",
+          "syze mbrojtese",
+          "safety glasses",
+          "jelek reflektues",
+          "siguri ne pune",
+          "mbrojtje ne pune",
+          "safety"
         ]
       }
     ]
@@ -994,7 +1045,13 @@
           "joga",
           "!yoga",
           "biciklete statike",
-          "exercise bike"
+          "exercise bike",
+          "goma per ushtrime",
+          "goma rezistence",
+          "goma per rezistence",
+          "resistance band",
+          "llastik ushtrimesh",
+          "!flex band"
         ]
       },
       {
@@ -1008,7 +1065,14 @@
           "trotinet",
           "scooter",
           "monopatin",
-          "e-bike"
+          "e-bike",
+          "!skuter",
+          "skuter elektrik",
+          "skutera elektrike",
+          "trotinet elektrik",
+          "trotinete elektrike",
+          "e-scooter",
+          "electric scooter"
         ]
       },
       {
@@ -1250,7 +1314,6 @@
           "pjese kembimi",
           "!spare parts",
           "car parts",
-          "!filter",
           "fren",
           "brake",
           "bateri makine",
@@ -1261,7 +1324,15 @@
           "vaj frenash",
           "brake fluid",
           "antifriz",
-          "antifreeze"
+          "antifreeze",
+          "filter vaji",
+          "filter ajri makine",
+          "filter karburanti",
+          "filter kabine",
+          "filter nafte",
+          "oil filter",
+          "fuel filter",
+          "cabin filter"
         ]
       },
       {
@@ -1290,27 +1361,34 @@
           "!gome",
           "tire",
           "tyre",
-          "!rrota",
-          "!wheel",
           "disk rrote",
           "rim",
           "gomat",
           "gomave",
-          "solucione per gomat"
+          "solucione per gomat",
+          "rrota makine",
+          "rrota per makine",
+          "car wheel"
         ]
       },
       {
         "slug": "motorcycles",
-        "nameSq": "Moto & Skuter",
-        "nameEn": "Motorcycles",
+        "nameSq": "Motorë & pajisje moto",
+        "nameEn": "Motorcycles & Gear",
         "keywords": [
           "motorcycle",
-          "!skuter",
-          "!kaske",
-          "!helmet",
           "!motocikleta",
           "!motocikl",
-          "moto"
+          "moto",
+          "motorr",
+          "motorri",
+          "motorrit",
+          "kaske motorri",
+          "kaske moto",
+          "helmete motorri",
+          "helmet moto",
+          "motorcycle helmet",
+          "pajisje moto"
         ]
       }
     ]

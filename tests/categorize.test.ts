@@ -128,6 +128,37 @@ describe("categorizer", () => {
     expect(m ? slugOf({ categoryId: cat.topOf(m.categoryId)! }) : null).not.toBe(dept);
   });
 
+  // Auto & Moto mistakes found on the live site in December 2026, by product name and by shop category.
+  it.each([
+    ["Filter Vaji Oe650/2 Audi / Skoda / Vw", "car-parts"],
+    ["Filter uji PN 16 F 400", "electrical-plumbing"],
+    ["Replacement filter 4in1 Air Purifier", "climate"],
+    ["Helmetë Mbrojtëse Industriale e Bardhë", "workwear-safety"],
+    ["Bllokuese Helmete Motorri", "motorcycles"],
+    ["Motoçiklet për fëmijë e bardhë", "toys"],
+    ["Skuter Elektrik Kukirin G2 Ultra", "cycling"],
+    ["Goma për rezistencë, e mesme, e kuqe / Toorx", "fitness"],
+    ["GOMA CONTINENTAL 205 R14C 109/107P", "tires"],
+    ["Syze dielli Ray-Ban Aviator", "eyewear"],
+  ])("puts %s in %s", (name, slug) => {
+    expect(slugOf(cat.matchProductName(name))).toBe(slug);
+    expect(slugOf(cat.matchPath(name))).toBe(slug);
+  });
+
+  it.each([
+    ["Filter VND ND2-ND32 (1-5 Stop) 67mm SmallRig", "car-parts"],
+    ["Helmet për skijim / Marker Bino Pink", "motorcycles"],
+    ["Helmet për ciklizëm / SCOTT SUPRA ROAD", "motorcycles"],
+    ["SET RROTA MOERMAN RP-B-17837", "tires"],
+  ])("does not put %s in %s", (name, slug) => {
+    expect(slugOf(cat.matchPath(name))).not.toBe(slug);
+    expect(slugOf(cat.matchProductName(name))).not.toBe(slug);
+  });
+
+  it("does not read a shop's generic Helmet or Filter category as Auto & Moto", () => {
+    for (const p of ["Helmet", "Helmeta", "Kaska", "Filtra", "Rrota"]) expect(cat.matchPath(p)).toBeNull();
+  });
+
   it("matches word endings, not other words that start the same", () => {
     expect(slugOf(cat.matchPath("Këpucët e grave"))).toBe("shoes");
     expect(slugOf(cat.matchPath("Shampo"))).toBe("haircare");
