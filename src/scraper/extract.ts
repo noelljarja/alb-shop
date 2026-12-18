@@ -245,8 +245,14 @@ export function extractProduct(html: string, pageUrl: string, opts: ExtractOptio
   }
   if (new URL(canonical).pathname.replace(/\/(sq|en)?\/?$/, "") === "") return null; // homepage
   const siteName = $('meta[property="og:site_name"]').attr("content")?.trim();
+  // The product's own name: not one of a breadcrumb or a nested item (Foleja puts its breadcrumb,
+  // "Shtëpi & Zyre > …", inside the product's markup).
+  const microName = micro
+    ?.find('[itemprop="name"]')
+    .filter((_, el) => $(el).closest("[itemscope]")[0] === micro[0] && !$(el).closest('[class*="breadcrumb" i], [aria-label*="breadcrumb" i], nav').length)
+    .first();
   const rawName =
-    micro?.find('[itemprop="name"]').first().text() ||
+    (microName?.attr("content") ?? microName?.text() ?? "").trim() ||
     $("h1").toArray().map((el) => $(el).text().trim()).find((t) => t && !isShopName(t, pageUrl, siteName)) ||
     titleName($, pageUrl, siteName);
   // Strip a trailing " - Site name" / " | Site name".

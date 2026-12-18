@@ -179,6 +179,14 @@ export async function ingestProducts(input: ProductsInput) {
         active: true,
       };
     });
+    // A renamed product is asked again: an AI answer about a wrongly scraped name (a menu label) is no use.
+    const stored = await db
+      .select({ id: schema.products.id, externalId: schema.products.externalId, name: schema.products.name })
+      .from(schema.products)
+      .where(and(eq(schema.products.shopId, shop.id), inArray(schema.products.externalId, rows.map((r) => r.externalId))));
+    const newName = new Map(rows.map((r) => [r.externalId, r.name]));
+    const renamed = stored.filter((s) => newName.get(s.externalId) !== s.name).map((s) => s.id);
+    if (renamed.length) await db.update(schema.products).set({ aiCategoryId: null }).where(inArray(schema.products.id, renamed));
     await db
       .insert(schema.products)
       .values(rows)

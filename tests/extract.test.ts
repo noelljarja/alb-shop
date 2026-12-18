@@ -39,6 +39,20 @@ describe("extractProduct", () => {
     expect(extractProduct(html, "https://shop.xk/p/telefon-x")).toMatchObject({ name: "Telefon X", price: 199.99, currency: "EUR" });
   });
 
+  it("does not take a breadcrumb inside product microdata as the name (Foleja)", () => {
+    const html = `<html><head><meta property="og:type" content="product"><meta property="product:price:amount" content="4329">
+      <meta property="product:price:currency" content="ALL"></head><body>
+      <div class="product-detail" itemscope itemtype="https://schema.org/Product">
+        <nav aria-label="breadcrumb"><ol class="breadcrumb">
+          <li><a href="/Shtepi-Zyre/"><span class="breadcrumb-title" itemprop="name">Shtëpi & Zyre</span></a></li>
+          <li><a href="/Teknike/"><span class="breadcrumb-title" itemprop="name">Teknikë e bardhë</span></a></li>
+          <li><span class="breadcrumb-title breadcrumb-product-name" itemprop="name">Humidifikator Xiaomi Smart 2 Lite</span></li>
+        </ol></nav>
+        <h1 class="product-detail-name">Humidifikator Xiaomi Smart 2 Lite</h1>
+      </div></body></html>`;
+    expect(extractProduct(html, "https://www.foleja.al/KOM-200193510/Humidifikator-Xiaomi")).toMatchObject({ name: "Humidifikator Xiaomi Smart 2 Lite", price: 4329 });
+  });
+
   it("returns null for non-product pages", () => {
     expect(extractProduct("<html><head><title>Blog</title></head><body>hi</body></html>", "https://a.al/blog")).toBeNull();
   });
