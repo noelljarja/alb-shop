@@ -8,52 +8,8 @@ import "dotenv/config";
 import { drizzle } from "drizzle-orm/mysql2";
 import { migrate } from "drizzle-orm/mysql2/migrator";
 import mysql from "mysql2/promise";
-import { createHash } from "node:crypto";
 import path from "node:path";
-// Built into migrate.js, so the tree is there whatever files the host keeps next to the app.
-import categoryTree from "../data/categories.json";
-
-type CatNode = { slug: string; nameSq: string; nameEn: string; icon?: string; keywords: string[]; children?: CatNode[] };
-
-/** Settings key: what each category's file entry looked like when it was last written to the database. */
-const SYNCED_KEY = "categoriesSynced";
-
-/** Like seed.ts's categories, but only those whose file entry changed since the last start. Written
- *  without drizzle's schema: this file is bundled on its own. */
-async function syncCategories(conn: mysql.Connection) {
-  const tree = categoryTree as CatNode[];
-  const [saved] = (await conn.execute("SELECT value FROM settings WHERE `key` = ?", [SYNCED_KEY])) as unknown as [{ value: unknown }[]];
-  const value = saved[0]?.value;
-  const before = ((typeof value === "string" ? JSON.parse(value) : value) ?? {}) as Record<string, string>;
-  const after: Record<string, string> = {};
-  let written = 0;
-  const findId = async (slug: string) => {
-    const [rows] = (await conn.execute("SELECT id FROM categories WHERE slug = ?", [slug])) as unknown as [{ id: number }[]];
-    return rows[0]?.id;
-  };
-  const upsert = async (c: CatNode, parentId: number | null, sort: number) => {
-    const entry = [c.nameSq, c.nameEn, c.icon ?? null, c.keywords, parentId, sort];
-    after[c.slug] = createHash("sha1").update(JSON.stringify(entry)).digest("hex");
-    const known = await findId(c.slug);
-    if (known != null && before[c.slug] === after[c.slug]) return known;
-    written++;
-    await conn.execute(
-      `INSERT INTO categories (slug, name_sq, name_en, icon, keywords, parent_id, sort) VALUES (?, ?, ?, ?, ?, ?, ?)
-       ON DUPLICATE KEY UPDATE name_sq = VALUES(name_sq), name_en = VALUES(name_en), icon = VALUES(icon),
-         keywords = VALUES(keywords), parent_id = VALUES(parent_id), sort = VALUES(sort)`,
-      [c.slug, c.nameSq, c.nameEn, c.icon ?? null, JSON.stringify(c.keywords), parentId, sort],
-    );
-    return (await findId(c.slug))!;
-  };
-  let sort = 0;
-  for (const top of tree) {
-    const id = await upsert(top, null, sort++);
-    let childSort = 0;
-    for (const child of top.children ?? []) await upsert(child, id, childSort++);
-  }
-  await conn.execute("INSERT INTO settings (`key`, value) VALUES (?, ?) ON DUPLICATE KEY UPDATE value = VALUES(value)", [SYNCED_KEY, JSON.stringify(after)]);
-  console.log(`Categories: ${written} of ${Object.keys(after).length} updated from data/categories.json`);
-}
+import { syncCategoryTree } from "../src/shared/category-sync";
 
 async function main() {
   const url = process.env.DATABASE_URL;
@@ -61,7 +17,8 @@ async function main() {
   const conn = await mysql.createConnection({ uri: url, multipleStatements: true });
   const db = drizzle(conn);
   await migrate(db, { migrationsFolder: path.resolve(process.cwd(), "drizzle") });
-  await syncCategories(conn);
+  const cats = await syncCategoryTree(async (q, p) => (await conn.execute(q, p as never[]))[0]);
+  console.log(`Categories: ${cats.written} of ${cats.total} updated from data/categories.json`);
   await conn.end();
   console.log("Migrations applied");
 }

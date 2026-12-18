@@ -192,7 +192,8 @@ ${batch.map((p) => `- id ${p.id}: "${p.name}" (shop ${p.shop}${p.path ? `, shop 
 
 /** Re-sorts every shop with the keyword rules, one request per shop. A shop that fails is skipped. */
 async function resort(api: typeof import("./lib/api").api, UnreachableError: typeof import("./lib/api").UnreachableError) {
-  const { shops } = await api.recategorizeShops();
+  const { categories, shops } = await api.recategorizeShops();
+  console.log(`Categories: ${categories.written} of ${categories.total} updated from data/categories.json`);
   let moved = 0;
   let failed = 0;
   for (const shopId of shops) {
