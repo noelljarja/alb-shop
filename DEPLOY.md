@@ -157,7 +157,8 @@ The workflows:
   **Also search Google through Gemini** ticked to try the Gemini search outside its weekly turn.
 - `keepalive.yml`: monthly; GitHub pauses scheduled workflows after 60 days without repository activity,
   and this re-enables them.
-- `categorize.yml`: once a day; asks Gemini for the category of every product not answered yet (100 per
+- `categorize.yml`: once a day; first re-sorts every shop with the keyword rules, one request per shop,
+  then asks Gemini for the category of every product on show (in stock) not answered yet (100 per
   request, up to 200 requests a run, stopping at the free daily limit; while Gemini is overloaded it waits an hour and asks again, up to 4 times), and about shop categories the rules
   could not map or whose products disagree with them. An answer wins over the keyword rules; a product it
   finds no category for (e.g. a menu label scraped as a product) gets none. Does nothing without
@@ -165,7 +166,7 @@ The workflows:
   **Reset AI mappings** undoes all AI answers.
 - Category names and keywords (`data/categories.json`) are brought into the database on start when their
   entry in the file changed; edits made in admin stay until then. The daily
-  maintenance re-sorts the products with them. Keywords marked `!` count only in shop category names,
+  `categorize.yml` run (and the maintenance job) re-sorts the products with them. Keywords marked `!` count only in shop category names,
   not in product names (`scripts/name-weak.ts` marks them from reviewed products).
 - `ci.yml`: typecheck, tests and build on every push.
 

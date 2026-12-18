@@ -103,3 +103,6 @@ export const categoryReviewRequest = z.object({
   products: z.array(z.object({ id: z.number().int(), categoryId: z.number().int().nullable() })).max(1000).default([]),
 });
 export type CategoryReviewRequest = z.input<typeof categoryReviewRequest>;
+
+/** Re-sort one shop with the keyword rules (worker/categorize.ts → /api/worker/recategorize). */
+export const recategorizeRequest = z.object({ shopId: z.number().int() });

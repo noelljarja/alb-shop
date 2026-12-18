@@ -84,6 +84,8 @@ export const api = {
       products: { id: number; name: string; shop: string; path: string | null }[];
     }>("GET", "/category-review"),
   categoryReviewAnswers: (req: CategoryReviewRequest) => call<{ categories: number; products: number; changed: number }>("POST", "/category-review", req),
+  recategorizeShops: () => call<{ shops: number[] }>("GET", "/recategorize"),
+  recategorize: (shopId: number) => call<{ remapped: number; products: number }>("POST", "/recategorize", { shopId }),
 };
 
 export function runId(prefix = "run"): string {

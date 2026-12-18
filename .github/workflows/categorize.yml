@@ -1,4 +1,5 @@
-# AI category review: asks Google Gemini (free tier) for the category of every product once (new
+# First re-sorts every shop with the current keyword rules (data/categories.json), so rule changes apply
+# without the admin button. Then the AI category review: asks Google Gemini (free tier) for the category of every product once (new
 # products as they come), plus the shop categories the keyword rules cannot settle. The first pass over
 # all products takes several days: a run stops at the free daily limit and the next day's continues.
 # While Gemini is overloaded the run waits an hour and asks again (up to 4 times).

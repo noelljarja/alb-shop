@@ -1,5 +1,6 @@
 /**
- * AI category review: asks Google Gemini (free tier) for the category of every product not answered yet
+ * First re-sorts every shop with the current keyword rules (so changed rules apply without anyone
+ * pressing the admin button). Then the AI category review: asks Google Gemini (free tier) for the category of every product not answered yet
  * (once per product), and about the shop categories the keyword rules cannot settle, and stores the
  * answers on the website. See src/lib/category-review.ts for what gets queued. Runs once a day in GitHub
  * Actions (categorize.yml) or locally:
@@ -12,7 +13,7 @@
  *      PAUSE_MS (default 4500): pause between requests.
  * Stops quietly at the free tier's daily limit; the next day's run continues. While Gemini is overloaded
  * it waits an hour before asking again, a few times a run at most.
- * Sends only public shop names, shop category names and product names. Without GEMINI_API_KEY it does nothing.
+ * Sends only public shop names, shop category names and product names. Without GEMINI_API_KEY it only re-sorts.
  */
 import "dotenv/config";
 import { appendFileSync } from "node:fs";
@@ -189,13 +190,35 @@ ${batch.map((p) => `- id ${p.id}: "${p.name}" (shop ${p.shop}${p.path ? `, shop 
   }
 }
 
+/** Re-sorts every shop with the keyword rules, one request per shop. A shop that fails is skipped. */
+async function resort(api: typeof import("./lib/api").api, UnreachableError: typeof import("./lib/api").UnreachableError) {
+  const { shops } = await api.recategorizeShops();
+  let moved = 0;
+  let failed = 0;
+  for (const shopId of shops) {
+    try {
+      moved += (await api.recategorize(shopId)).products;
+    } catch (err) {
+      if (err instanceof UnreachableError) throw err;
+      failed++;
+      console.log(`Re-sorting shop ${shopId} failed: ${(err as Error).message}`);
+    }
+  }
+  console.log(`Re-sorted ${shops.length} shops with the keyword rules: ${moved} products moved${failed ? `, ${failed} shops failed` : ""}.`);
+}
+
 async function main() {
-  if (!KEY || !process.env.WORKER_API_URL || !process.env.WORKER_TOKEN) {
-    console.log("GEMINI_API_KEY, WORKER_API_URL or WORKER_TOKEN is not set: nothing to do.");
+  if (!process.env.WORKER_API_URL || !process.env.WORKER_TOKEN) {
+    console.log("WORKER_API_URL or WORKER_TOKEN is not set: nothing to do.");
     return;
   }
   // Imported only now: it exits when WORKER_TOKEN is missing.
-  const { api } = await import("./lib/api");
+  const { api, UnreachableError } = await import("./lib/api");
+  await resort(api, UnreachableError);
+  if (!KEY) {
+    console.log("GEMINI_API_KEY is not set: no AI review.");
+    return;
+  }
   const queue = await api.categoryReview();
   console.log(`Queue: ${queue.shopCategories.length} shop categories, ${queue.products.length}${queue.products.length >= 1000 ? "+" : ""} products (models ${MODELS.join(", ")})`);
   const validIds = new Set(queue.categories.map((c) => c.id));
@@ -237,7 +260,7 @@ async function main() {
 }
 
 main().catch(async (err) => {
-  if (KEY && process.env.WORKER_TOKEN && process.env.GITHUB_ACTIONS) {
+  if (process.env.WORKER_TOKEN && process.env.GITHUB_ACTIONS) {
     // Some GitHub machines cannot reach the website: the workflow then tries once on another one.
     const { UnreachableError } = await import("./lib/api");
     if (err instanceof UnreachableError && requests === 0 && process.env.GITHUB_OUTPUT && !process.env.LAST_TRY) {
