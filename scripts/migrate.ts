@@ -9,8 +9,9 @@ import { drizzle } from "drizzle-orm/mysql2";
 import { migrate } from "drizzle-orm/mysql2/migrator";
 import mysql from "mysql2/promise";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
+// Built into migrate.js, so the tree is there whatever files the host keeps next to the app.
+import categoryTree from "../data/categories.json";
 
 type CatNode = { slug: string; nameSq: string; nameEn: string; icon?: string; keywords: string[]; children?: CatNode[] };
 
@@ -20,9 +21,7 @@ const SYNCED_KEY = "categoriesSynced";
 /** Like seed.ts's categories, but only those whose file entry changed since the last start. Written
  *  without drizzle's schema: this file is bundled on its own. */
 async function syncCategories(conn: mysql.Connection) {
-  const file = path.resolve(process.cwd(), "data", "categories.json");
-  if (!existsSync(file)) return;
-  const tree = JSON.parse(readFileSync(file, "utf8")) as CatNode[];
+  const tree = categoryTree as CatNode[];
   const [saved] = (await conn.execute("SELECT value FROM settings WHERE `key` = ?", [SYNCED_KEY])) as unknown as [{ value: unknown }[]];
   const value = saved[0]?.value;
   const before = ((typeof value === "string" ? JSON.parse(value) : value) ?? {}) as Record<string, string>;
