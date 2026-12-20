@@ -41,16 +41,33 @@ jobs:
         id: review
         run: npx tsx worker/categorize.ts
 
-  # Only when the first machine could not reach the website at all (nothing was asked of Gemini then).
+  # Hostinger turns away roughly one GitHub machine in five. Only when the first machine could not reach
+  # the website at all (nothing was asked of Gemini then), a second one tries, then a third.
   other-machine:
     needs: categorize
     if: needs.categorize.outputs.unreachable == '1'
     runs-on: ubuntu-latest
     timeout-minutes: 330
+    outputs:
+      unreachable: ${{ steps.review.outputs.unreachable }}
     env:
       WORKER_API_URL: ${{ secrets.WORKER_API_URL }}
       WORKER_TOKEN: ${{ secrets.WORKER_TOKEN }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       MAX_REQUESTS: "200"
+    steps: *steps
+
+  # Keeps trying for an hour, in case the website itself is down.
+  third-machine:
+    needs: other-machine
+    if: needs.other-machine.outputs.unreachable == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    env:
+      WORKER_API_URL: ${{ secrets.WORKER_API_URL }}
+      WORKER_TOKEN: ${{ secrets.WORKER_TOKEN }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      MAX_REQUESTS: "200"
+      UNREACHABLE_SEC: "3600"
       LAST_TRY: "1"
     steps: *steps

@@ -111,8 +111,9 @@ or use a password of letters and digits only. Otherwise the build fails with `ER
 
 ## 5. Daily maintenance cron (hPanel)
 
-Maintenance refreshes exchange rates and prices in Lek, re-runs category mapping, scores products for the
-home page, frees shops held by workers that died, and deletes old history.
+Maintenance refreshes exchange rates and prices in Lek, scores products for the home page, frees shops held
+by workers that died, and deletes old history. It runs the copy from step 4, which a deploy does not update:
+a copy from before 20 December 2026 also re-sorts products with its old category rules, so renew it.
 
 hPanel → **Advanced → Cron Jobs** → custom command, once a day (for example 04:30), using the folder and
 `.env` from step 4:
@@ -166,7 +167,7 @@ The workflows:
   **Reset AI mappings** undoes all AI answers.
 - Category names and keywords (`data/categories.json`) are brought into the database on start when their
   entry in the file changed; edits made in admin stay until then. The daily
-  `categorize.yml` run (and the maintenance job) re-sorts the products with them. Keywords marked `!` count only in shop category names,
+  `categorize.yml` run re-sorts the products with them. Keywords marked `!` count only in shop category names,
   not in product names (`scripts/name-weak.ts` marks them from reviewed products).
 - `ci.yml`: typecheck, tests and build on every push.
 

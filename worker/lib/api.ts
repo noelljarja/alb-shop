@@ -16,13 +16,13 @@ if (!TOKEN) {
 // for GitHub's runners in the US talking to servers in Europe. Applies to the scraper's requests too.
 setDefaultAutoSelectFamilyAttemptTimeout(4000);
 
-/** How long to keep trying while the website cannot be reached at all. */
+/** How long to keep trying while the website cannot be reached or its database is down. */
 const UNREACHABLE_MS = Number(process.env.UNREACHABLE_SEC ?? 240) * 1000;
 const CONNECT_ERRORS = new Set([
   "ETIMEDOUT", "ECONNREFUSED", "ENETUNREACH", "EHOSTUNREACH", "ENOTFOUND", "EAI_AGAIN", "UND_ERR_CONNECT_TIMEOUT",
 ]);
 
-/** No connection to the website: the request never got there. */
+/** No connection to the website, or the host's bot check in front of it: the request never got there. */
 export class UnreachableError extends Error {}
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -32,10 +32,21 @@ function connectErrorCode(err: unknown): string | undefined {
   return CONNECT_ERRORS.has(code) ? code : undefined;
 }
 
+/** The host sometimes answers a machine with its "Checking your browser" page; the API itself only sends JSON. */
+const isBotCheck = (status: number, body: string) => status === 403 && /^\s*</.test(body);
+
 async function call<T>(method: "GET" | "POST", path: string, body?: unknown): Promise<T> {
   const startedAt = Date.now();
   let attempt = 0;
   let connectAttempt = 0;
+  /** Wait before the next try, longer each time; false when the time for it is used up. */
+  const waitForSite = async (why: string) => {
+    const wait = Math.min(5000 * 2 ** connectAttempt++, 30_000);
+    if (Date.now() - startedAt + wait > UNREACHABLE_MS) return false;
+    console.log(`${why}; trying again in ${wait / 1000} s`);
+    await sleep(wait);
+    return true;
+  };
   for (;;) {
     let lastErr: unknown;
     try {
@@ -47,7 +58,16 @@ async function call<T>(method: "GET" | "POST", path: string, body?: unknown): Pr
       });
       const text = await res.text();
       if (res.ok) return JSON.parse(text) as T;
+      if (isBotCheck(res.status, text)) {
+        if (await waitForSite("The host asks for a browser check (403)")) continue;
+        throw Object.assign(new UnreachableError(`the host's browser check kept this machine out (403, ${connectAttempt} tries)`), { permanent: true });
+      }
       const err = new Error(`${method} ${path} → ${res.status}: ${text.slice(0, 300)}`);
+      // The database or the site is briefly down.
+      if (res.status >= 502 && res.status <= 504) {
+        if (await waitForSite(`${method} ${path} → ${res.status}${/^\s*</.test(text) ? "" : ` ${text.slice(0, 120)}`}`)) continue;
+        throw Object.assign(err, { permanent: true });
+      }
       // 4xx are permanent (auth, validation, lost lease); retry only server/network errors.
       if (res.status < 500) throw Object.assign(err, { permanent: true });
       lastErr = err;
@@ -55,13 +75,8 @@ async function call<T>(method: "GET" | "POST", path: string, body?: unknown): Pr
       if ((err as { permanent?: boolean }).permanent) throw err;
       const code = connectErrorCode(err);
       if (code) {
-        const wait = Math.min(5000 * 2 ** connectAttempt++, 30_000);
-        if (Date.now() - startedAt + wait > UNREACHABLE_MS) {
-          throw new UnreachableError(`could not connect to the website after ${connectAttempt} tries (${code})`, { cause: err });
-        }
-        console.log(`No connection to the website (${code}); trying again in ${wait / 1000} s`);
-        await sleep(wait);
-        continue;
+        if (await waitForSite(`No connection to the website (${code})`)) continue;
+        throw new UnreachableError(`could not connect to the website after ${connectAttempt} tries (${code})`, { cause: err });
       }
       lastErr = err;
     }

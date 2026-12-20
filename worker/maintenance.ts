@@ -1,10 +1,11 @@
 /**
  * Daily maintenance. Runs on the Hostinger server (it needs the database), from hPanel cron:
  *   node --env-file=/home/USER/domains/DOMAIN/public_html/.env /home/USER/domains/DOMAIN/public_html/worker-dist/maintenance.js
+ * It does not sort products: the cron may run an older copy of the code, which would undo newer category
+ * rules. The daily categorize.yml run does that through the website.
  * Locally: `npm run maintenance`. Each task runs on its own, so one failure does not stop the rest.
  */
 import "dotenv/config";
-import { recategorizeAll } from "@/lib/shops";
 import {
   pruneOldData,
   recoverExpiredLeases,
@@ -33,7 +34,6 @@ async function main() {
   await task("recover expired leases", recoverExpiredLeases);
   await task("exchange rates", refreshExchangeRates);
   await task("prices in Lek", refreshPricesInAll);
-  await task("re-run category mapping", () => recategorizeAll());
   await task("highlight scores", () => refreshHighlights());
   await task("prune old data", pruneOldData);
   await task("product counts", refreshProductCounts);
