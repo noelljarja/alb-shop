@@ -28,7 +28,7 @@ wine-glasses|Gota vere|Wine glasses|gota ver;got ver;wine glass|kitchen-dining,a
 baking|Tavë dhe forma për ëmbëlsira|Baking tins|forma tort;forme tort;tave torte;forma embelsir;baking mould|kitchen-dining||16-99|cooking,sweets||family,friend|1
 mixer|Mikser kuzhine|Kitchen mixer|mikser;stand mixer;hand mixer -rubinet -lavaman|small-appliances,kitchen-dining||25-99|cooking,sweets|housewarming,wedding|family,couple,!work|1
 blender|Blender|Blender|blender|small-appliances,kitchen-dining||20-99|cooking,health,fitness|housewarming|family,couple|1
-air-fryer|Fritezë me ajër|Air fryer|air fryer;friteze ajr;friteze -cleaner -pastrues -leter -tenxher|small-appliances,kitchen-dining,appliances||25-99|cooking,health|housewarming,wedding|couple,family,!work|2
+air-fryer|Fritezë me ajër|Air fryer|air fryer;friteze ajr;friteze -cleaner -pastrues -leter -tenxher -shtroj -liner -silikon|small-appliances,kitchen-dining,appliances||25-99|cooking,health|housewarming,wedding|couple,family,!work|2
 toaster|Toster|Toaster|toster;toaster|small-appliances,kitchen-dining||22-99|cooking|housewarming|couple,family,!work|0
 juicer|Shtrydhëse frutash|Juicer|shtrydhese frut;shtrydhes agrum;juicer|small-appliances,kitchen-dining||25-99|cooking,health|housewarming|family,couple|0
 grill-electric|Skarë elektrike|Electric grill|skar elektrik;zgar elektrik;grill elektrik;electric grill|small-appliances,kitchen-dining,garden,camping-outdoor||25-99|cooking|housewarming|family,couple|1
@@ -55,7 +55,7 @@ liqueur|Liker ose konjak|Liqueur or brandy|liker;konjak;cognac|alcohol||25-99|wi
 perfume-women|Parfum për femra|Perfume for her|parfum femr;eau parfum women;parfum pour femme;parfum donna;toilette women;perfume women -men -uomo -homme -meshkuj|perfumes|f|16-99|perfume,beauty|valentine,womensday,birthday,anniversary|partner,family,!work|3
 perfume-men|Parfum për meshkuj|Perfume for him|parfum meshkuj;pour homme;parfum uomo;toilette men;after shave -women -femra -femme -shampo -shower|perfumes|m|16-99|perfume,beauty|valentine,birthday,anniversary|partner,family,!work|3
 body-mist|Spërkatës trupi|Body mist|body mist;fragrance mist;sperkates trup -krem -cream -set|perfumes,personal-hygiene,skincare|f|13-40|perfume,beauty|birthday,womensday|friend,family|1
-body-set|Set kujdesi për trupin|Body care set|set dhurat;body set;gift set;set kujdes trup -mug -puzzle -lego -him -man -men -uomo -burra -meshkuj -beb|gifts,skincare,personal-hygiene,beauty|f|16-99|beauty,relax,skincare|womensday,birthday,newyear,thanks|friend,family,work|3
+body-set|Set kujdesi për trupin|Body care set|set dhurat;body set;gift set;set kujdes trup -mug -puzzle -lego -him -man -men -uomo -burra -meshkuj -beb -jumper -pupa -batani -tuta|gifts,skincare,personal-hygiene,beauty|f|16-99|beauty,relax,skincare|womensday,birthday,newyear,thanks|friend,family,work|3
 body-set-men|Set kujdesi për meshkuj|Grooming set for him|set him;gift box man;gift set men;set meshkuj;set per meshkuj;set burra -vegla -loder|gifts,skincare,personal-hygiene,beauty,perfumes,bags-accessories|m|16-99|grooming,beauty|birthday,newyear,valentine|family,partner,friend|2
 face-serum|Serum për fytyrën|Face serum|serum fytyr;face serum;serum vitamin|skincare|f|22-99|skincare,beauty|birthday|partner,family,friend,!work|1
 face-cream|Krem i mirë për fytyrën|A good face cream|krem fytyr hidrat;krem anti rrudh;face cream;anti age cream|skincare|f|30-99|skincare,beauty|birthday,womensday|family,partner,!work|1
@@ -154,7 +154,7 @@ karaoke|Karaoke|Karaoke|karaoke|tv-audio,toys,musical-instruments,party||5-40|mu
 smartwatch|Orë inteligjente|Smartwatch|smartwatch;smart watch;ore intelig;garmin;fitness band -rrip -strap -kids -telefon -charger -kabell|wearables||15-75|tech,fitness,running,health,watches|birthday,graduation,newyear|partner,family|3
 powerbank|Bateri portative (power bank)|Power bank|power bank;powerbank;bateri portativ|electronics-accessories,phones-tablets||14-75|tech,travel,camping|birthday,thanks|friend,work,family|2
 wireless-charger|Karikues pa tela|Wireless charger|karikues wireless;wireless charg;magsafe charger;karikues pa tel|electronics-accessories,phones-tablets||15-75|tech|birthday,thanks|work,friend,family|1
-tablet|Tablet|Tablet|ipad;galaxy tab;tablet -case -kover -mbajtes -dishwasher -vitamin -femij -boya -wired -folio -keyboard -pencil -protector -mbrojtes -chlorella -tableta -organic -supplement -vitamin -tablets -relax|phones-tablets,computers||8-90|tech,movies,reading,school,art|birthday,graduation,school|family,partner,kid|1
+tablet|Tablet|Tablet|ipad;galaxy tab;tablet -case -kover -mbajtes -dishwasher -vitamin -femij -boya -wired -folio -keyboard -pencil -protector -mbrojtes -chlorella -tableta -organic -supplement -vitamin -tablets -relax -holder -writing|phones-tablets,computers||8-90|tech,movies,reading,school,art|birthday,graduation,school|family,partner,kid|1
 ereader|Lexues librash elektronikë|E-reader|kindle;ereader;pocketbook|phones-tablets,computers,electronics,books||14-90|reading,tech,travel|birthday|partner,family,friend|1
 instant-camera|Aparat me foto të çastit|Instant camera|instax;polaroid;instant camera -film -case -colorfilm -album -glossy|photo-video||10-45|photo,travel,party|birthday,graduation,valentine|friend,partner,family|2
 action-camera|Kamera aksioni|Action camera|gopro;action cam;osmo -puluz -case -cover -selfie -stick -strap -mobile -mount|photo-video||15-55|photo,travel,camping,cycling|birthday|partner,family,friend|1
@@ -199,7 +199,7 @@ bike|Biçikletë|Bicycle|biciklet;bicycle -femij -bosht -pjes -zinxhir -pompe -d
 bike-helmet|Kaskë biçiklete|Bike helmet|kask biciklet;bike helmet;helmet|cycling,sports-outdoor||5-75|cycling|birthday|family,friend,kid|1
 bike-accessories|Aksesorë biçiklete|Bike accessories|drit biciklet;pompe biciklet;bike light;cant biciklet;mbajtese biciklet|cycling,sports-outdoor,electronics-accessories||12-75|cycling|birthday|friend,family|1
 scooter-electric|Monopatinë elektrike|Electric scooter|electric scooter;monopatin elektrik;scooter xiaomi -tire -cable -helmet -lock|cycling,sports-outdoor,electronics||14-55|cycling,tech|birthday,newyear|partner,family,!work|1
-tent|Çadër kampingu|Tent|cader kamp;tende kamp;tent -kunja|camping-outdoor||16-65|camping|birthday|friend,partner,couple|1
+tent|Çadër kampingu|Tent|cader kamp;tende kamp;tent -kunja -tualet -nderrim|camping-outdoor||16-65|camping|birthday|friend,partner,couple|1
 sleeping-bag|Thes gjumi|Sleeping bag|thes gjum;sleeping bag|camping-outdoor,bedding-textiles||12-65|camping|birthday|friend,family|0
 bbq|Zgarë ose barbecue|Barbecue|barbecue;zgar qymyr;zgare;bbq -kapes -furc -qilim -tigan -tenxher|camping-outdoor,garden,kitchen-dining|m|25-85|camping,cooking,garden|housewarming,birthday,retirement|family,friend,couple|2
 picnic|Shportë ose set pikniku|Picnic set|piknik;picnic -qymyr -fryres -barbecue|camping-outdoor,kitchen-dining||18-75|camping,travel|anniversary|couple,friend,partner|1
@@ -262,8 +262,8 @@ plush-partner|Arush pelushi|Teddy bear|arush;teddy|toys,gifts,flowers|f|14-35||v
 puzzle-kids|Puzzle për fëmijë|Puzzle for children|puzzle -1000 -1500 -2000 -500|toys||3-11|boardgames,science|birthday|kid|1
 educational-toy|Lodër edukative|Educational toy|edukativ;montessori;educational -mikrofon|toys||2-9|science,school|birthday|kid|2
 wooden-toy|Lodër druri|Wooden toy|loder druri;lodra druri;goki;druri -kitar|toys||1-6|science|birthday|kid|1
-science-kit|Set eksperimentesh|Science kit|eksperiment;clementoni;science kit;laborator -crazy -baby -mundeso -puzzle -telekomand -laptopi -clemmy -frozen -soft -cuddles -lego|toys||7-14|science|birthday,school|kid|2
-microscope|Mikroskop ose teleskop|Microscope or telescope|teleskop;mikroskop;telescope -shkop -antene -antena -lego|toys,camping-outdoor,photo-video,electronics,sports-outdoor||8-60|science|birthday,newyear|kid,family|1
+science-kit|Set eksperimentesh|Science kit|eksperiment;clementoni;science kit;laborator -crazy -baby -mundeso -puzzle -telekomand -laptopi -clemmy -frozen -soft -cuddles -lego -peshkim|toys||7-14|science|birthday,school|kid|2
+microscope|Mikroskop ose teleskop|Microscope or telescope|teleskop;mikroskop;telescope -shkop -antene -antena -lego -krah -boom -reflektor|toys,camping-outdoor,photo-video,electronics,sports-outdoor||8-60|science|birthday,newyear|kid,family|1
 play-dough|Plastelinë ose rërë kinetike|Play dough or kinetic sand|plastelin;play doh;rer kinetik;slime|toys,arts-crafts,stationery-school||3-9|art,crafts|birthday|kid|1
 superhero|Figura superheronjsh|Superhero figures|marvel;spider man;spiderman;batman;avengers;figure aksion -lego -kufje -ps5 -ps4 -xbox -monopoly|toys,gaming|m|3-12|movies|birthday,newyear|kid|2
 princess|Kostum ose lodër princeshë|Princess costume or toy|princes;frozen;elsa;princess -lego|toys,kids-clothing,party,gifts|f|3-9|dolls,movies|birthday,newyear|kid|1

@@ -352,7 +352,7 @@ const NEVER = /\b(pjese|pjesa|rezerv\w*|kembimi|refill|mbushje per|adapter per|s
 /** Made for children or babies. */
 const FOR_CHILDREN = /\b(femij\w*|kids?|children\w*|beb\w*|baby|foshnj\w*|toddler\w*|junior|matern\w*|dhembezim\w*|0m)\b/;
 /** A name that starts with one of these is an accessory to the thing, unless the idea asks for it. */
-const ACCESSORY = /^(mbajtes\w*|kellef\w*|kapak\w*|kabll\w*|kabell\w*|cable|kapes\w*|stativ\w*|furc\w*|raft\w*|karikues\w*|baterie|bateri|sticker\w*|replacement|organizues\w*|case|charger|cover|holder|pastrues\w*)\b/;
+const ACCESSORY = /^(mbajtes\w*|kellef\w*|kapak\w*|kabll\w*|kabell\w*|cable|kapes\w*|stativ\w*|furc\w*|raft\w*|karikues\w*|baterie|bateri|sticker\w*|replacement|organizues\w*|case|charger|cover|holder|pastrues\w*|shtroj\w*|laps\w*|stylus|krah\w*)\b/;
 
 /**
  * How well a product name fits an idea, or -1 when it does not. The name must hold all words of one

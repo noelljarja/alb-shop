@@ -181,6 +181,14 @@ group("product names", () => {
     expect(fits("hamper", "Set 3 kuti dhuratash kartoni, jeshile", "kolegu")).toBe(false);
     expect(fits("kids-book", "Përralla për fëmijë 5 vjeç", "vajzë 5 vjeç")).toBe(true);
     expect(fits("fishing", "Kuti", "babi")).toBe(false);
+    expect(fits("air-fryer", "Shtroje silikoni për air fryer, set 6 copë", "mami")).toBe(false);
+    expect(fits("air-fryer", "Air Fryer Me Panel Digjital Hoco 4.5L", "mami")).toBe(true);
+    expect(fits("tablet", "Laps për IPad Tech-Protect Digital Stylus, i bardhë", "burri im")).toBe(false);
+    expect(fits("tablet", "Oteeto Tablet TAB 11 Pro Stylus 8/512GB", "burri im")).toBe(true);
+    expect(fits("colored-pencils", "Lapsa me ngjyra, Colors, 12 ngjyra", "vajzë 9 vjeç")).toBe(true);
+    expect(fits("microscope", "Krah Teleskopik Boom Arm Per Reflektore Godox LSA-16", "djalë 10 vjeç")).toBe(false);
+    expect(fits("body-set", "Set Dhurate i Personalizuar, Batanie, Jumper, Tuta, Pupa & Kuti", "mami")).toBe(false);
+    expect(fits("tent", "Çadër portative për ndërrim rrobash / tualet kampingu", "shoku")).toBe(false);
     expect(fits("tablet", "Sedipram® Calm and Relax tablets", "burri im")).toBe(false);
     expect(fits("tablet", "Screen Protector, iPad Pro 13″", "burri im")).toBe(false);
     expect(fits("tablet", 'Tablet 11" Xiaomi Redmi Pad SE', "burri im")).toBe(true);
