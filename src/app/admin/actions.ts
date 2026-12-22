@@ -6,6 +6,7 @@ import { db, schema } from "@/db";
 import { checkCredentials, createSession, destroySession, hashPassword, requireAdmin } from "@/lib/auth";
 import { createShop, deleteShopCascade, mapShopCategories, recategorizeAll, uniqueSlug } from "@/lib/shops";
 import { dispatchWorkflow } from "@/lib/github";
+import { forgetLearned } from "@/lib/gift-learning";
 import { invalidateCategorizer } from "@/lib/categories";
 import { PLATFORMS } from "@/db/schema";
 import type { AdapterConfig, Platform } from "@/shared/types";
@@ -277,4 +278,14 @@ export async function deleteUser(form: FormData) {
   await requireAdmin();
   await db.delete(schema.users).where(eq(schema.users.id, Number(form.get("id"))));
   redirect("/admin/users?msg=user-deleted");
+}
+
+// ---------- gift helper ----------
+
+/** Take back a word or gift idea the daily learning step added. */
+export async function forgetGiftLearning(form: FormData) {
+  await requireAdmin();
+  await forgetLearned(str(form, "kind") === "idea" ? "idea" : "word", str(form, "key"));
+  revalidatePath("/admin/gifts");
+  redirect("/admin/gifts?msg=saved");
 }

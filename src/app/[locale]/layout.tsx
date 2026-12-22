@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { Footer, Header } from "@/components/Header";
 import { Analytics } from "@/components/Analytics";
+import { GiftHelper } from "@/components/GiftHelper";
 import { NavigationProgress } from "@/components/NavigationProgress";
 import "../globals.css";
 
@@ -39,6 +40,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
           </Suspense>
           <main className="mx-auto max-w-7xl px-4 py-6">{children}</main>
           <Footer />
+          <GiftHelper />
           <Suspense>
             <Analytics />
           </Suspense>

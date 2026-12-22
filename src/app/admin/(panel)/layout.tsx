@@ -10,6 +10,7 @@ const NAV = [
   ["/admin/candidates", "Candidates"],
   ["/admin/categories", "Category mapping"],
   ["/admin/categories/tree", "Category tree"],
+  ["/admin/gifts", "Gift helper"],
   ["/admin/users", "Stats users"],
   ["/admin/settings", "Settings"],
 ];

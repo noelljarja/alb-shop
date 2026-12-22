@@ -106,3 +106,29 @@ export type CategoryReviewRequest = z.input<typeof categoryReviewRequest>;
 
 /** Re-sort one shop with the keyword rules (worker/categorize.ts → /api/worker/recategorize). */
 export const recategorizeRequest = z.object({ shopId: z.number().int() });
+
+/** What Gemini proposes for the gift helper (worker/gifts.ts → /api/worker/gift-review); checked in src/lib/gift-learning.ts. */
+export const giftReviewRequest = z.object({
+  reviewed: z.array(z.uuid()).max(100).default([]),
+  words: z
+    .array(z.object({ word: z.string().max(60), kind: z.enum(["recipient", "interest", "occasion", "filler"]), tag: z.string().max(40).nullish(), prefix: z.boolean().nullish() }))
+    .max(200)
+    .default([]),
+  ideas: z
+    .array(
+      z.object({
+        sq: z.string().max(80),
+        en: z.string().max(80),
+        searches: z.array(z.string().max(80)).max(10),
+        categories: z.array(z.string().max(120)).max(10),
+        gender: z.enum(["f", "m"]).nullish(),
+        ageFrom: z.number().int(),
+        ageTo: z.number().int(),
+        interests: z.array(z.string().max(40)).max(10).nullish().transform((v) => v ?? []),
+        occasions: z.array(z.string().max(40)).max(15).nullish().transform((v) => v ?? []),
+      }),
+    )
+    .max(50)
+    .default([]),
+});
+export type GiftReviewRequest = z.input<typeof giftReviewRequest>;

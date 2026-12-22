@@ -13,10 +13,13 @@
  *      PAUSE_MS (default 4500): pause between requests.
  * Stops quietly at the free tier's daily limit; the next day's run continues. While Gemini is overloaded
  * it waits an hour before asking again, a few times a run at most.
- * Sends only public shop names, shop category names and product names. Without GEMINI_API_KEY it only re-sorts.
+ * Before the products, the gift helper learns from requests it handled badly (worker/gifts.ts).
+ * The category review sends only public shop names, shop category names and product names; the gift step
+ * sends what visitors asked for, scrubbed of names and numbers. Without GEMINI_API_KEY it only re-sorts.
  */
 import "dotenv/config";
 import { appendFileSync } from "node:fs";
+import { learnGifts } from "./gifts";
 
 const KEY = process.env.GEMINI_API_KEY ?? "";
 const MODELS = (process.env.GEMINI_MODEL || "gemini-3.5-flash-lite,gemini-3.6-flash").split(",").map((m) => m.trim()).filter(Boolean);
@@ -219,6 +222,17 @@ async function main() {
   if (!KEY) {
     console.log("GEMINI_API_KEY is not set: no AI review.");
     return;
+  }
+  // First, because it needs only a few requests. Whatever goes wrong there must not stop the category review.
+  try {
+    await learnGifts(api, gemini);
+  } catch (err) {
+    if (err instanceof UnreachableError) throw err;
+    if (err instanceof StopForNow) {
+      console.log(`Stopping early: ${err.message}`);
+      return;
+    }
+    console.log(`Gift helper: skipped (${(err as Error).message.slice(0, 200)})`);
   }
   const queue = await api.categoryReview();
   console.log(`Queue: ${queue.shopCategories.length} shop categories, ${queue.products.length}${queue.products.length >= 1000 ? "+" : ""} products (models ${MODELS.join(", ")})`);

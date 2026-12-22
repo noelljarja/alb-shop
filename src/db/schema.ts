@@ -294,6 +294,35 @@ export const clickSources = mysqlTable(
   ],
 );
 
+// ---------- gift helper ----------
+
+/**
+ * One row per request to the gift helper, without anything about who asked. The text is kept only when
+ * the helper fell short or the visitor rated the answer as bad, scrubbed of names and numbers, and for
+ * 30 days at most (src/lib/gift-learning.ts).
+ */
+export const giftChats = mysqlTable(
+  "gift_chats",
+  {
+    id: varchar("id", { length: 36 }).primaryKey(),
+    createdAt: datetime("created_at").notNull().default(now),
+    locale: varchar("locale", { length: 2 }).notNull(),
+    message: varchar("message", { length: 300 }),
+    request: json("request").$type<Record<string, unknown>>().notNull(),
+    /** Ids of the ideas shown. */
+    ideas: json("ideas").$type<string[]>().notNull(),
+    results: int("results").notNull().default(0),
+    /** Unknown words or too few results. */
+    fellShort: boolean("fell_short").notNull().default(false),
+    /** 1 = good, -1 = bad, null = not rated. */
+    rating: int("rating"),
+    reason: varchar("reason", { length: 20 }),
+    /** When the daily learning step looked at it. */
+    reviewedAt: datetime("reviewed_at"),
+  },
+  (t) => [index("gift_chats_review_idx").on(t.reviewedAt, t.createdAt), index("gift_chats_created_idx").on(t.createdAt)],
+);
+
 export type Shop = typeof shops.$inferSelect;
 export type Category = typeof categories.$inferSelect;
 export type Product = typeof products.$inferSelect;

@@ -1,7 +1,7 @@
 /** Client for the website's worker API (runs in GitHub Actions or locally). */
 import "dotenv/config";
 import { setDefaultAutoSelectFamilyAttemptTimeout } from "node:net";
-import type { CandidateInput, CategoryReviewRequest, ClaimRequest, FinishRequest, ProductsRequest, ShopInfoRequest } from "../../src/shared/api";
+import type { CandidateInput, CategoryReviewRequest, ClaimRequest, FinishRequest, GiftReviewRequest, ProductsRequest, ShopInfoRequest } from "../../src/shared/api";
 import type { ClaimedShop } from "../../src/shared/types";
 
 const BASE = (process.env.WORKER_API_URL ?? process.env.SITE_URL ?? "http://localhost:3000").replace(/\/+$/, "");
@@ -99,6 +99,14 @@ export const api = {
       products: { id: number; name: string; shop: string; path: string | null }[];
     }>("GET", "/category-review"),
   categoryReviewAnswers: (req: CategoryReviewRequest) => call<{ categories: number; products: number; changed: number }>("POST", "/category-review", req),
+  giftReview: () =>
+    call<{
+      requests: { id: string; message: string; understood: Record<string, unknown>; unknown: string[]; ideas: string[]; results: number; rating: number | null; reason: string | null }[];
+      tags: { recipient: string[]; interest: string[]; occasion: string[] };
+      ideas: { id: string; name: string }[];
+      categories: string[];
+    }>("GET", "/gift-review"),
+  giftReviewAnswers: (req: GiftReviewRequest) => call<{ words: number; ideas: number }>("POST", "/gift-review", req),
   recategorizeShops: () => call<{ categories: { written: number; total: number }; shops: number[] }>("GET", "/recategorize"),
   recategorize: (shopId: number) => call<{ remapped: number; products: number }>("POST", "/recategorize", { shopId }),
 };

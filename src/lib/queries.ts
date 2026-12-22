@@ -25,7 +25,7 @@ export interface ProductCard {
   shopCountry: string;
 }
 
-const cardColumns = {
+export const cardColumns = {
   id: products.id,
   name: products.name,
   imageUrl: products.imageUrl,
@@ -251,7 +251,7 @@ export async function searchProducts(p: SearchParams): Promise<SearchResult> {
   };
 }
 
-function normalizeCard<T extends { price: unknown; salePrice: unknown; priceAll: unknown }>(r: T): T {
+export function normalizeCard<T extends { price: unknown; salePrice: unknown; priceAll: unknown }>(r: T): T {
   return {
     ...r,
     price: r.price == null ? null : Number(r.price),

@@ -103,7 +103,7 @@
     "botTitle": "Për pronarët e dyqaneve",
     "bot": "Roboti ynë (AlbShopBot) lexon faqet publike të produkteve, bën kërkesa të ngadalta dhe të çon drejtpërdrejt te dyqani. Nëse dëshironi që dyqani juaj të hiqet ose të përditësohet, na kontaktoni dhe do ta bëjmë menjëherë.",
     "privacyTitle": "Privatësia",
-    "privacy": "Numërojmë vizitat, kërkimet dhe klikimet pa cookies dhe pa ruajtur adresën tënde IP, vetëm si totale ditore. Google Analytics ngarkohet vetëm nëse e pranon te banneri i cookies."
+    "privacy": "Numërojmë vizitat, kërkimet dhe klikimet pa cookies dhe pa ruajtur adresën tënde IP, vetëm si totale ditore. Google Analytics ngarkohet vetëm nëse e pranon te banneri i cookies. Ndihmësi i dhuratave përgjigjet pa AI. Vetëm kërkesat që nuk i kupton ose që i vlerëson si të këqija ruhen deri në 30 ditë, pa numra, adresa dhe, me aq sa mundemi, pa emra, dhe i dërgohen Google Gemini për ta përmirësuar."
   },
   "footer": {
     "disclaimer": "Çmimet dhe disponueshmëria mund të ndryshojnë. Kontrolloni gjithmonë te dyqani."
@@ -118,5 +118,42 @@
     "accept": "Prano",
     "reject": "Refuzo",
     "link": "Cookies"
+  },
+  "gift": {
+    "open": "Gjej një dhuratë",
+    "title": "Ndihmësi i dhuratave",
+    "close": "Mbyll",
+    "restart": "Nga fillimi",
+    "hello": "Përshëndetje! Më trego për kë është dhurata, çfarë i pëlqen dhe sa është buxheti. Për shembull: „dhuratë për mamin, i pëlqen kuzhina, deri 3000 lekë”.",
+    "placeholder": "Shkruaj këtu…",
+    "send": "Dërgo",
+    "thinking": "Po kërkoj…",
+    "found": "Ja disa ide:",
+    "none": "Nuk gjeta dhurata që i plotësojnë këto kërkesa. Provo një buxhet tjetër ose diçka tjetër që i pëlqen.",
+    "nothing": "Që të sugjeroj diçka, më duhet të di pak më shumë.",
+    "unknown": "Nuk i kuptova të gjitha fjalët: {words}.",
+    "searchLabel": "Produkte me „{q}”",
+    "error": "Diçka nuk shkoi. Provo përsëri pas pak.",
+    "busy": "Shumë kërkesa njëherësh. Provo përsëri pas një minute.",
+    "ask": {
+      "recipient": "Për kë është dhurata?",
+      "age": "Sa vjeç është?",
+      "interests": "Çfarë i pëlqen?",
+      "budget": "Sa është buxheti?"
+    },
+    "more": "Ide të tjera",
+    "cheaper": "Më lirë",
+    "rate": "Të ndihmoi kjo përgjigje?",
+    "good": "Po, më ndihmoi",
+    "bad": "Jo, nuk më ndihmoi",
+    "why": "Çfarë nuk shkoi?",
+    "reasons": {
+      "price": "Çmimi",
+      "person": "Nuk i përshtatet personit",
+      "products": "Produkte të gabuara",
+      "misread": "Nuk më kuptoi"
+    },
+    "thanks": "Faleminderit! Kështu ndihmësi përmirësohet.",
+    "privacy": "Mos shkruaj emra ose të dhëna personale. Kërkesat që ndihmësi nuk i kupton dhe ato që i vlerëson me 👎 ruhen deri në 30 ditë, pa të dhëna se kush i shkroi, dhe i dërgohen Google Gemini për ta përmirësuar."
   }
 }

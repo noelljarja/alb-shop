@@ -4,7 +4,7 @@ import { formatPrice } from "@/lib/format";
 import { ShopLogo } from "./ShopLogo";
 
 /** Where a click came from, for statistics (see /out/[id]). */
-export type ClickFrom = { src: "search" | "category" | "shop" | "home"; q?: string };
+export type ClickFrom = { src: "search" | "category" | "shop" | "home" | "other"; q?: string };
 
 export function outHref(id: number, from?: ClickFrom) {
   if (!from) return `/out/${id}`;

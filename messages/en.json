@@ -103,7 +103,7 @@
     "botTitle": "For shop owners",
     "bot": "Our crawler (AlbShopBot) reads public product pages, makes slow requests and links straight to the shop. If you'd like your shop removed or updated, contact us and we'll do it right away.",
     "privacyTitle": "Privacy",
-    "privacy": "We count visits, searches and clicks without cookies and without storing your IP address, only as daily totals. Google Analytics loads only if you accept it in the cookie banner."
+    "privacy": "We count visits, searches and clicks without cookies and without storing your IP address, only as daily totals. Google Analytics loads only if you accept it in the cookie banner. The gift helper answers without AI. Only requests it doesn't understand or that you rate as bad are kept, for up to 30 days, without numbers, addresses and, as far as we can, names, and are sent to Google Gemini to improve it."
   },
   "footer": {
     "disclaimer": "Prices and availability may change. Always check at the shop."
@@ -118,5 +118,42 @@
     "accept": "Accept",
     "reject": "Decline",
     "link": "Cookies"
+  },
+  "gift": {
+    "open": "Find a gift",
+    "title": "Gift helper",
+    "close": "Close",
+    "restart": "Start over",
+    "hello": "Hello! Tell me who the gift is for, what they like and your budget. For example: “a gift for mum, she likes cooking, up to 3000 Lek”.",
+    "placeholder": "Type here…",
+    "send": "Send",
+    "thinking": "Looking…",
+    "found": "Here are some ideas:",
+    "none": "I found no gifts that match all of this. Try another budget or something else they like.",
+    "nothing": "To suggest something, I need to know a little more.",
+    "unknown": "I didn't understand every word: {words}.",
+    "searchLabel": "Products with “{q}”",
+    "error": "Something went wrong. Please try again in a moment.",
+    "busy": "Too many requests at once. Please try again in a minute.",
+    "ask": {
+      "recipient": "Who is the gift for?",
+      "age": "How old are they?",
+      "interests": "What do they like?",
+      "budget": "What is your budget?"
+    },
+    "more": "Other ideas",
+    "cheaper": "Cheaper",
+    "rate": "Did this answer help?",
+    "good": "Yes, it helped",
+    "bad": "No, it didn't help",
+    "why": "What was wrong?",
+    "reasons": {
+      "price": "The price",
+      "person": "Doesn't suit the person",
+      "products": "Wrong products",
+      "misread": "Misunderstood me"
+    },
+    "thanks": "Thank you! This makes the helper better.",
+    "privacy": "Please don't write names or personal details. Requests the helper doesn't understand, and those you rate 👎, are kept for up to 30 days without any record of who wrote them, and are sent to Google Gemini to improve it."
   }
 }

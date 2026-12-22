@@ -200,6 +200,19 @@ Visits from anyone signed in to admin or `/stats` are not counted, so test from 
 Visitors then see a cookie banner. Google Analytics loads only after they press **Prano** (Accept); the footer's
 **Cookies** link lets them change their choice.
 
+## 9. Gift helper
+
+The 🎁 button on every page opens a chat that suggests gifts. It answers on the website itself, without AI: a
+dictionary (`src/shared/gift-words.ts`) and a list of gift ideas (`src/shared/gift-ideas.ts`) turn a request into
+product searches. Nothing needs to be set up; its table is created on first use.
+
+Once a day the **Review categories (AI)** workflow also sends Gemini the requests the helper did not understand and
+those visitors rated 👎, and gets new words and gift ideas back. The website checks each one (the word must come from
+a real request, the idea must find at least 4 products). See and undo what it learned under **Admin → Gift helper**.
+
+Messages are kept only for those requests, without names, numbers or who wrote them, for 30 days. The chat and
+the About page tell visitors that such requests go to Google Gemini.
+
 ## Updating
 
 Push to `main`. Hostinger rebuilds (or redeploy from hPanel); migrations run on start. GitHub Actions always
