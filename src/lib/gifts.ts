@@ -3,9 +3,10 @@ import { randomUUID } from "node:crypto";
 import { and, desc, eq, inArray, notInArray, sql, type SQL } from "drizzle-orm";
 import { db, schema } from "@/db";
 import {
-  booleanQuery, buildVocabulary, describe, mergeRequest, nameFit, nextQuestion, NOTHING_LEARNED, parseMessage, rankIdeas, scrub, stem,
+  booleanQuery, buildVocabulary, childrenToo, describe, mergeRequest, nameFit, nextQuestion, NOTHING_LEARNED, parseMessage, rankIdeas, scrub, stem,
   type Asked, type GiftRequest, type Idea, type Learned, type Locale, type Question, type Vocabulary,
 } from "@/shared/gifts";
+import { normalizeText } from "@/shared/normalize";
 import { ensureGiftTables } from "./gift-tables";
 import { cardColumns, normalizeCard, type ProductCard } from "./queries";
 
@@ -70,16 +71,22 @@ function priceFit(price: number, r: GiftRequest): number {
   return price >= 600 && price <= 9000 ? 0.4 : price > 30_000 ? -0.4 : 0;
 }
 
-/** Products whose name fits, best first. */
-export async function findForIdea(searches: string[], categoryIds: number[] | null, r: GiftRequest, exclude: number[]): Promise<Found[]> {
+/**
+ * Products whose name fits, best first. The full-text index also holds the shop's category name, so the
+ * match is checked on the name itself; only for books, whose titles do not say "novel", the category counts.
+ */
+export async function findForIdea(idea: Pick<Idea, "searches" | "ages" | "categories">, categoryIds: number[] | null, r: GiftRequest, exclude: number[]): Promise<Found[]> {
+  const { searches } = idea;
   const text = booleanQuery(searches);
+  const byCategory = idea.categories.length > 0 && idea.categories.every((c) => c === "books");
+  const kids = childrenToo(idea, r);
   if (!text || (categoryIds && !categoryIds.length)) return [];
   const where = [sql`MATCH(${products.nameNormalized}, ${products.brand}) AGAINST (${text} IN BOOLEAN MODE)`, ...priceRange(r)];
   if (categoryIds) where.push(inArray(products.categoryId, categoryIds));
   if (exclude.length) where.push(notInArray(products.id, exclude));
-  const rows = await query(where, 80);
+  const rows = await query(where, 200);
   return rows
-    .map((p) => ({ p, fit: nameFit(p.nameNormalized, searches) }))
+    .map((p) => ({ p, fit: nameFit(byCategory ? p.nameNormalized : normalizeText(p.name), searches, kids) }))
     .filter((x) => x.fit >= 0.5)
     .map((x) => ({ p: x.p, score: x.fit + priceFit(x.p.priceAll ?? 0, r) + x.p.highlightScore / 250 }))
     .sort((a, b) => b.score - a.score)
@@ -143,11 +150,14 @@ export async function answerGift(input: {
     groups.push({ idea, label, items });
   };
 
+  // Whatever the visitor names is searched in all categories, for all ages.
+  const free = (searches: string[]) => findForIdea({ searches, ages: [0, 99], categories: [] }, null, request, input.shownProducts);
+
   // Words the lists do not know ("Barcelona", "Harry Potter"): look for them among the products themselves.
   const words = parsed.unknown.filter((w) => w.length >= 4).slice(0, 4).map(stem);
   if (words.length && parsed.intent !== "restart") {
-    let found = words.length > 1 ? await findForIdea([words.join(" ")], null, request, input.shownProducts) : [];
-    if (!found.length && (words.length === 1 || !request.interests.length)) found = await findForIdea(words, null, request, input.shownProducts);
+    let found = words.length > 1 ? await free([words.join(" ")]) : [];
+    if (!found.length && (words.length === 1 || !request.interests.length)) found = await free(words);
     if (found.length >= 2) add("search", parsed.unknown.join(" "), found);
   }
 
@@ -165,7 +175,7 @@ export async function answerGift(input: {
     for (let i = 0; i < Math.min(ranked.length, 40) && groups.length < GROUPS; i += 8) {
       const batch: Idea[] = ranked.slice(i, i + 8).map((x) => x.idea);
       const found = await Promise.all(
-        batch.map((idea) => findForIdea(idea.searches, idea.categories.flatMap((c) => categoryIds.get(c) ?? []), request, input.shownProducts)),
+        batch.map((idea) => findForIdea(idea, idea.categories.flatMap((c) => categoryIds.get(c) ?? []), request, input.shownProducts)),
       );
       batch.forEach((idea, k) => {
         if (groups.length >= GROUPS) return;

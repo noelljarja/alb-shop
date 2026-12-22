@@ -2,8 +2,9 @@ import { describe as group, expect, it, test } from "vitest";
 import categories from "../data/categories.json";
 import { INTERESTS, OCCASIONS, RECIPIENTS } from "@/shared/gift-words";
 import {
-  booleanQuery, buildVocabulary, describe, IDEAS, mergeRequest, nameFit, nextQuestion, NOTHING_LEARNED, parseMessage, rankIdeas, scrub, type GiftRequest,
+  booleanQuery, buildVocabulary, childrenToo, describe, IDEAS, mergeRequest, nameFit, nextQuestion, NOTHING_LEARNED, parseMessage, rankIdeas, scrub, type GiftRequest,
 } from "@/shared/gifts";
+import { normalizeText } from "@/shared/normalize";
 
 const vocab = buildVocabulary();
 const ask = (text: string, prev?: GiftRequest, asked?: string) => mergeRequest(prev, parseMessage(text, vocab, 100, asked));
@@ -167,6 +168,22 @@ group("product names", () => {
     expect(nameFit("loder set thikash", ["set thik -loder"])).toBe(-1);
     expect(nameFit("mbajtese biciklete muri", ["biciklet"])).toBe(-1);
     expect(nameFit("mbajtese telefoni", ["mbajtese telefon"])).toBeGreaterThan(0);
+  });
+  it("keeps children's things and cleaning products away from adults", () => {
+    const idea = (id: string) => IDEAS.find((i) => i.id === id)!;
+    const fits = (id: string, name: string, who: string) => nameFit(normalizeText(name), idea(id).searches, childrenToo(idea(id), ask(who))) >= 0.5;
+    expect(fits("smartwatch", "Smartwatch per femije me figura te animuara", "burri im")).toBe(false);
+    expect(fits("smartwatch", "Mibro Smartwatch Watch GS Active", "burri im")).toBe(true);
+    expect(fits("ring", "Suavinex Unazë dhëmbëzimi me ylber silikoni +0m", "gruaja ime")).toBe(false);
+    expect(fits("body-set", "Set Materniteti Dhurate i Personalizuar", "mami")).toBe(false);
+    expect(fits("air-fryer", "ELBOW GREASE AIR FRYER CLEANER 500ML", "mami")).toBe(false);
+    expect(fits("lego-kids", "Lego Sweatpants Lwpino", "djalë 8 vjeç")).toBe(false);
+    expect(fits("hamper", "Set 3 kuti dhuratash kartoni, jeshile", "kolegu")).toBe(false);
+    expect(fits("kids-book", "Përralla për fëmijë 5 vjeç", "vajzë 5 vjeç")).toBe(true);
+    expect(fits("fishing", "Kuti", "babi")).toBe(false);
+    expect(fits("tablet", "Sedipram® Calm and Relax tablets", "burri im")).toBe(false);
+    expect(fits("tablet", "Screen Protector, iPad Pro 13″", "burri im")).toBe(false);
+    expect(fits("tablet", 'Tablet 11" Xiaomi Redmi Pad SE', "burri im")).toBe(true);
   });
   it("builds a full-text query", () => {
     expect(booleanQuery(["set thik", "knife set -loder"])).toBe("(+set* +thik*) (+knife* +set*) -loder*");

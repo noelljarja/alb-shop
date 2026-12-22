@@ -256,6 +256,12 @@ export function mergeRequest(prev: GiftRequest | undefined, p: Parsed, shownPric
   return next;
 }
 
+/** Whether children's versions of an idea fit: it is an idea for children, and the person may be one. */
+export function childrenToo(idea: Pick<Idea, "ages">, r: GiftRequest): boolean {
+  const ages = agesOf(r);
+  return idea.ages[0] < 10 && (!ages || ages[0] < 13);
+}
+
 /** The ages to look for: what the visitor said, else what is usual for that person. */
 export function agesOf(r: GiftRequest): [number, number] | undefined {
   if (r.age) return r.age;
@@ -342,16 +348,19 @@ export function splitSearches(searches: string[]): { any: string[][]; not: strin
 }
 
 /** Things no one wants to unwrap, whatever the idea: parts, refills, intimate products. */
-const NEVER = /\b(pjese|pjesa|rezerv\w*|kembimi|refill|mbushje per|adapter per|seks\w*|sexual\w*|sex|vibrator\w*|dildo\w*|klitor\w*|clitoral|lubrifik\w*|prezervativ\w*|condom\w*|kateter\w*|pelena per te rritur|vinylux|shellac)\b/;
+const NEVER = /\b(pjese|pjesa|rezerv\w*|kembimi|refill|mbushje per|adapter per|seks\w*|sexual\w*|sex|vibrator\w*|dildo\w*|klitor\w*|clitoral|lubrifik\w*|prezervativ\w*|condom\w*|kateter\w*|pelena per te rritur|vinylux|shellac|cakmak\w*|duhan\w*|cigar\w*|vape\w*)\b/;
+/** Made for children or babies. */
+const FOR_CHILDREN = /\b(femij\w*|kids?|children\w*|beb\w*|baby|foshnj\w*|toddler\w*|junior|matern\w*|dhembezim\w*|0m)\b/;
 /** A name that starts with one of these is an accessory to the thing, unless the idea asks for it. */
 const ACCESSORY = /^(mbajtes\w*|kellef\w*|kapak\w*|kabll\w*|kabell\w*|cable|kapes\w*|stativ\w*|furc\w*|raft\w*|karikues\w*|baterie|bateri|sticker\w*|replacement|organizues\w*|case|charger|cover|holder|pastrues\w*)\b/;
 
 /**
  * How well a product name fits an idea, or -1 when it does not. The name must hold all words of one
  * alternative; the earlier they come the better, since Albanian names start with what the thing is.
+ * @param childrenToo false keeps children's versions out (a children's smartwatch for a husband)
  */
-export function nameFit(nameNormalized: string, searches: string[]): number {
-  if (NEVER.test(nameNormalized)) return -1;
+export function nameFit(nameNormalized: string, searches: string[], childrenToo = true): number {
+  if (NEVER.test(nameNormalized) || (!childrenToo && FOR_CHILDREN.test(nameNormalized))) return -1;
   const { any, not } = splitSearches(searches);
   const words = nameNormalized.split(" ");
   if (ACCESSORY.test(nameNormalized) && !any.some((a) => a.some((w) => words[0].startsWith(w)))) return -1;

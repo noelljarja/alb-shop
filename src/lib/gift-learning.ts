@@ -112,7 +112,7 @@ export async function applyGiftReview(req: GiftReviewRequest) {
     const adult = cats.includes("alcohol") || (cats.includes("grocery") && !cats.includes("food"));
     const lo = Math.max(adult ? 18 : 0, Math.min(99, i.ageFrom));
     const hi = Math.max(lo, Math.min(99, i.ageTo));
-    const found = await findForIdea(searches, cats.flatMap((c) => categoryIds.get(c)!), { interests: [] }, []);
+    const found = await findForIdea({ searches, ages: [lo, hi], categories: cats }, cats.flatMap((c) => categoryIds.get(c)!), { interests: [] }, []);
     if (found.length < MIN_PRODUCTS) continue;
     learned.ideas.push({
       id, sq, en, searches, categories: cats, gender: i.gender ?? null, ages: [lo, hi],
