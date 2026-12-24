@@ -2,7 +2,7 @@
 import { eq, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { normalizeText } from "@/shared/normalize";
-import { distinct, isVague, Lexicon, LexiconBuilder, narrower, proposals, type LexiconData } from "@/shared/suggest";
+import { distinct, FEW_NARROWER, isVague, Lexicon, LexiconBuilder, narrower, otherForm, proposals, type LexiconData } from "@/shared/suggest";
 import { countProducts, sampleNames, type SearchParams } from "./queries";
 
 const KEY = "searchWords";
@@ -69,7 +69,12 @@ export async function suggestFor(p: SearchParams, total: number): Promise<Sugges
   try {
     const lex = await getLexicon();
     if (!lex) return NONE;
-    if (isVague(p.q, total)) return { didYouMean: [], narrower: narrower(p.q, await sampleNames(p, 800), lex) };
+    if (isVague(p.q, total)) {
+      const own = narrower(p.q, await sampleNames(p, 800), lex);
+      const form = own.length < FEW_NARROWER ? otherForm(p.q, lex) : null;
+      const more = form ? narrower(form, await sampleNames({ ...p, q: form }, 800), lex) : [];
+      return { didYouMean: [], narrower: distinct([...own, ...more]).slice(0, 6) };
+    }
     const tried: { q: string; score: number }[] = [];
     // A few at a time: the site has five database connections.
     const list = proposals(p.q, lex, total);

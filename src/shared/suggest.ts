@@ -324,3 +324,17 @@ export function narrower(q: string, found: { name: string; shopId: number }[], l
   }
   return out;
 }
+
+/** Below this many narrower searches, those for another form of the word are looked at too. */
+export const FEW_NARROWER = 3;
+
+/**
+ * A general search with its last word in the form shops use more: "çanta" → "çantë".
+ * Null when there is none.
+ */
+export function otherForm(q: string, lex: Lexicon): string | null {
+  const words = normalizeText(q).split(" ").filter((w) => w && !FILLER.has(w));
+  const last = words.pop();
+  const form = last ? lex.sibling(last) : null;
+  return form ? [...words, form].map((w) => lex.write(w)).join(" ") : null;
+}

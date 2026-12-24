@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { normalizeText } from "@/shared/normalize";
-import { distinct, isVague, Lexicon, LexiconBuilder, narrower, proposals, typoCost } from "@/shared/suggest";
+import { distinct, isVague, Lexicon, LexiconBuilder, narrower, otherForm, proposals, typoCost } from "@/shared/suggest";
 
 const builder = new LexiconBuilder();
 const many = (n: number, name: string) => {
@@ -74,5 +74,9 @@ describe("narrower searches", () => {
     expect(out).toEqual(expect.arrayContaining(["kufje bluetooth", "gaming kufje"]));
     expect(out.some((q) => q.startsWith("kufje për f"))).toBe(true);
     expect(out.join()).not.toMatch(/zorvex|2024/);
+  });
+  it("knows the form of a word that shops use more", () => {
+    expect(otherForm("çanta", lex)).toBe("çantë");
+    expect(otherForm("laptop", lex)).toBeNull();
   });
 });
