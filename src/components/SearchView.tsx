@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Form from "next/form";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -6,6 +7,7 @@ import { getCategoryTree, searchProducts, type Country, type SearchParams } from
 import { catName, formatNumber, qs } from "@/lib/format";
 import { ProductGrid } from "./ProductCard";
 import { AutoSubmitSelect } from "./AutoSubmit";
+import { SearchSuggestions } from "./SearchSuggestions";
 import { TrackPage } from "./TrackPage";
 import { CategoryIcon } from "./CategoryIcon";
 import { FiltersDetails } from "./FiltersDetails";
@@ -230,6 +232,12 @@ export async function SearchView({ raw, path, fixed = {} }: { raw: Raw; path: st
             <noscript><button type="submit">{t("search.apply")}</button></noscript>
           </Form>
         </div>
+
+        {params.q && result.page === 1 && (
+          <Suspense key={formKey} fallback={null}>
+            <SearchSuggestions params={params} total={result.total} hrefFor={(q) => href({ q })} />
+          </Suspense>
+        )}
 
         {result.items.length ? (
           <ProductGrid items={result.items} showShop={!fixed.shop} from={from} />

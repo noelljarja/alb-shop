@@ -18,6 +18,8 @@
     "resultsFor": "Rezultate për „{q}”",
     "noResults": "Nuk u gjet asnjë produkt.",
     "noResultsHint": "Provo fjalë të tjera ose hiq disa filtra.",
+    "didYouMean": "Mos doje të thoshe:",
+    "narrower": "Kërko më saktë:",
     "filters": "Filtrat",
     "category": "Kategoria",
     "allCategories": "Të gjitha kategoritë",

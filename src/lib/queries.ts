@@ -170,9 +170,8 @@ export interface SearchResult {
   };
 }
 
-export async function searchProducts(p: SearchParams): Promise<SearchResult> {
-  const pageSize = Math.min(Math.max(1, p.pageSize ?? 25), 150);
-  const page = Math.max(1, Math.min(p.page ?? 1, 200));
+/** The conditions of a search. `base` leaves out the category and shop filters. */
+async function searchConditions(p: SearchParams) {
   const base: SQL[] = [eq(products.active, true), eq(products.inStock, true), eq(shops.status, "active")];
   const text = p.q ? textConditions(p.q) : { where: null, score: null };
   if (text.where) base.push(text.where);
@@ -190,6 +189,32 @@ export async function searchProducts(p: SearchParams): Promise<SearchResult> {
   const shopFilter = p.shop ? eq(shops.slug, p.shop) : null;
   if (shopFilter) filters.push(shopFilter);
 
+  return { text, base, filters, shopFilter };
+}
+
+/** How many products a search finds, without fetching them. */
+export async function countProducts(p: SearchParams): Promise<number> {
+  const { filters } = await searchConditions(p);
+  const [{ total }] = await db.select({ total: sql<number>`COUNT(*)` }).from(products).innerJoin(shops, eq(shops.id, products.shopId)).where(and(...filters));
+  return Number(total);
+}
+
+/** Names of products a search finds, the best-presented first. */
+export async function sampleNames(p: SearchParams, limit: number) {
+  const { filters } = await searchConditions(p);
+  return db
+    .select({ name: products.name, shopId: products.shopId })
+    .from(products)
+    .innerJoin(shops, eq(shops.id, products.shopId))
+    .where(and(...filters))
+    .orderBy(desc(products.highlightScore), desc(products.id))
+    .limit(limit);
+}
+
+export async function searchProducts(p: SearchParams): Promise<SearchResult> {
+  const pageSize = Math.min(Math.max(1, p.pageSize ?? 25), 150);
+  const page = Math.max(1, Math.min(p.page ?? 1, 200));
+  const { text, base, filters, shopFilter } = await searchConditions(p);
   const where = and(...filters);
   const order: SQL[] = [];
   switch (p.sort ?? (p.q ? "relevance" : "newest")) {

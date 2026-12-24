@@ -18,6 +18,8 @@
     "resultsFor": "Results for “{q}”",
     "noResults": "No products found.",
     "noResultsHint": "Try other words or remove some filters.",
+    "didYouMean": "Did you mean:",
+    "narrower": "Narrow it down:",
     "filters": "Filters",
     "category": "Category",
     "allCategories": "All categories",
