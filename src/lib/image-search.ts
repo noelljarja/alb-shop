@@ -22,7 +22,7 @@ export async function photosToRead(after: number): Promise<{ id: number; url: st
     FROM products p LEFT JOIN product_images i ON i.product_id = p.id
     WHERE p.id > ${after} AND p.active = 1 AND p.in_stock = 1 AND p.image_url IS NOT NULL AND ${covered}
       AND (i.product_id IS NULL OR i.image_hash <> LEFT(SHA1(p.image_url), 16)
-        OR (i.vector IS NULL AND i.checked_at < NOW() - INTERVAL 30 DAY))
+        OR (i.\`vector\` IS NULL AND i.checked_at < NOW() - INTERVAL 30 DAY))
     ORDER BY p.id LIMIT 500`)) as unknown as [{ id: number; url: string; hash: string }[]];
   return rows.map((r) => ({ ...r, id: Number(r.id) }));
 }
@@ -32,8 +32,8 @@ export async function storeVectors({ images }: ImageVectorsRequest) {
   if (images.length) {
     const rows = images.map((i) => sql`(${i.id}, ${i.hash}, ${i.vector ? Buffer.from(i.vector, "base64") : null}, NOW())`);
     await db.execute(sql`
-      INSERT INTO product_images (product_id, image_hash, vector, checked_at) VALUES ${sql.join(rows, sql`, `)}
-      ON DUPLICATE KEY UPDATE image_hash = VALUES(image_hash), vector = VALUES(vector), checked_at = VALUES(checked_at)`);
+      INSERT INTO product_images (product_id, image_hash, \`vector\`, checked_at) VALUES ${sql.join(rows, sql`, `)}
+      ON DUPLICATE KEY UPDATE image_hash = VALUES(image_hash), \`vector\` = VALUES(\`vector\`), checked_at = VALUES(checked_at)`);
   }
   return { stored: images.length };
 }
@@ -45,8 +45,8 @@ async function load(): Promise<PhotoIndex> {
   const rows: { id: number; vector: Buffer }[] = [];
   for (let after = 0; ; ) {
     const [page] = (await db.execute(sql`
-      SELECT i.product_id AS id, i.vector FROM product_images i JOIN products p ON p.id = i.product_id
-      WHERE i.product_id > ${after} AND i.vector IS NOT NULL AND p.active = 1 AND p.in_stock = 1 AND ${covered}
+      SELECT i.product_id AS id, i.\`vector\` FROM product_images i JOIN products p ON p.id = i.product_id
+      WHERE i.product_id > ${after} AND i.\`vector\` IS NOT NULL AND p.active = 1 AND p.in_stock = 1 AND ${covered}
       ORDER BY i.product_id LIMIT ${sql.raw(String(PAGE))}`)) as unknown as [{ id: number; vector: Buffer }[]];
     rows.push(...page.map((r) => ({ id: Number(r.id), vector: r.vector })));
     if (page.length < PAGE) break;
