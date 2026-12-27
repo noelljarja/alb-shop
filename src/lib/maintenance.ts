@@ -4,6 +4,7 @@
  */
 import { sql } from "drizzle-orm";
 import { db, schema } from "@/db";
+import { ensurePhotoTables } from "./photo-tables";
 
 type Exec = { affectedRows?: number }[] | { affectedRows?: number };
 const affected = (r: unknown) => (Array.isArray(r) ? (r[0] as { affectedRows?: number })?.affectedRows : (r as { affectedRows?: number })?.affectedRows) ?? 0;
@@ -100,6 +101,7 @@ export async function pruneOldData(): Promise<{ runs: number; clicks: number; pr
   const products = affected(
     (await db.execute(sql`DELETE FROM products WHERE active = 0 AND last_seen_at < NOW() - INTERVAL 90 DAY LIMIT 20000`)) as Exec,
   );
+  await ensurePhotoTables();
   await db.execute(sql`DELETE FROM product_images WHERE product_id NOT IN (SELECT id FROM products)`);
   return { runs, clicks, products };
 }

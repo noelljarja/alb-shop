@@ -3,6 +3,7 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import type { ImageVectorsRequest } from "@/shared/api";
 import { buildIndex, mostAlike, PHOTO_CATEGORIES, type PhotoIndex } from "@/shared/image-search";
+import { ensurePhotoTables } from "./photo-tables";
 import { cardColumns, type ProductCard } from "./queries";
 
 const { products, shops, categories } = schema;
@@ -15,6 +16,7 @@ export const hasPhotoSearch = (slug: string) => PHOTO_CATEGORIES.includes(slug);
 
 /** Products with a new or changed photo, by id. Photos that could not be read are tried again after a month. */
 export async function photosToRead(after: number): Promise<{ id: number; url: string; hash: string }[]> {
+  await ensurePhotoTables();
   const [rows] = (await db.execute(sql`
     SELECT p.id, p.image_url AS url, LEFT(SHA1(p.image_url), 16) AS hash
     FROM products p LEFT JOIN product_images i ON i.product_id = p.id
@@ -26,6 +28,7 @@ export async function photosToRead(after: number): Promise<{ id: number; url: st
 }
 
 export async function storeVectors({ images }: ImageVectorsRequest) {
+  await ensurePhotoTables();
   if (images.length) {
     const rows = images.map((i) => sql`(${i.id}, ${i.hash}, ${i.vector ? Buffer.from(i.vector, "base64") : null}, NOW())`);
     await db.execute(sql`
@@ -38,6 +41,7 @@ export async function storeVectors({ images }: ImageVectorsRequest) {
 const memory = globalThis as unknown as { __photoIndex?: { index: PhotoIndex; at: number }; __photoIndexLoad?: Promise<PhotoIndex> };
 
 async function load(): Promise<PhotoIndex> {
+  await ensurePhotoTables();
   const rows: { id: number; vector: Buffer }[] = [];
   for (let after = 0; ; ) {
     const [page] = (await db.execute(sql`
