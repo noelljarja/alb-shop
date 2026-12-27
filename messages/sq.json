@@ -42,7 +42,8 @@
     "sortPopular": "Më të klikuarat",
     "prev": "← Para",
     "next": "Pas →",
-    "page": "Faqja {page} nga {pages}"
+    "page": "Faqja {page} nga {pages}",
+    "byPhoto": "Kërko me foto (në testim)"
   },
   "product": {
     "outOfStock": "Jashtë gjendjes",
