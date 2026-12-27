@@ -135,7 +135,13 @@ export function PhotoSearch() {
 
   async function search(file: File, part?: Box) {
     const mine = ++latest.current;
-    const show = (s: State) => mine === latest.current && setState(s);
+    // After a failure the other downloads still report progress; that must not cover the message.
+    let failed = false;
+    const show = (s: State) => {
+      if (mine !== latest.current || failed) return;
+      failed = s.step === "error";
+      setState(s);
+    };
     let photo: ImageBitmap;
     try {
       photo = await createImageBitmap(file);

@@ -12,9 +12,9 @@ export const PHOTO_MODEL = {
   sha256: "6d10d812e13012b8a0c9f29c04db0b06d6704270649cea734443ed0a9c764312",
   bytes: 22_393_453,
 };
-/** What runs the model in a browser. The script itself is in public/ort. */
+/** What runs the model in a browser. The script itself is in public/ort, named .js: the host sends .mjs as plain text, which browsers do not run. */
 export const PHOTO_RUNTIME = {
-  script: "/ort/ort-1.31.1.min.mjs",
+  script: "/ort/ort-1.31.1.min.js",
   url: "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort-wasm-simd-threaded.wasm",
   sha256: "4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d",
   bytes: 14_848_852,
