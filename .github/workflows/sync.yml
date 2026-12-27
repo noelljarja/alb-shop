@@ -24,7 +24,7 @@ permissions:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 165 # 90 minutes of work, the last shop, and up to an hour's wait for the database's hourly limit
     strategy:
       fail-fast: false
       matrix:
@@ -41,7 +41,7 @@ jobs:
       SHARD: ${{ matrix.shard }}
       SHOP_ID: ${{ inputs.shop_id }}
       BROWSER: ${{ matrix.shard == 4 && '1' || '0' }}
-      # Leaves half an hour before timeout-minutes: finding a new shop's products can take a while.
+      # Leaves time before timeout-minutes: finding a new shop's products can take a while.
       TIME_BUDGET_MIN: "90"
       PER_SHOP_MIN: "40"
     steps:

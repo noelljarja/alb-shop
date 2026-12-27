@@ -18,6 +18,9 @@ setDefaultAutoSelectFamilyAttemptTimeout(4000);
 
 /** How long to keep trying while the website cannot be reached or its database is down. */
 const UNREACHABLE_MS = Number(process.env.UNREACHABLE_SEC ?? 240) * 1000;
+/** The host's hourly allowance for the database is used up; it starts anew within the hour. */
+const HOURLY_LIMIT_MS = 65 * 60_000;
+const isHourlyLimit = (body: string) => body.includes("ER_USER_LIMIT_REACHED");
 const CONNECT_ERRORS = new Set([
   "ETIMEDOUT", "ECONNREFUSED", "ENETUNREACH", "EHOSTUNREACH", "ENOTFOUND", "EAI_AGAIN", "UND_ERR_CONNECT_TIMEOUT",
 ]);
@@ -63,6 +66,11 @@ async function call<T>(method: "GET" | "POST", path: string, body?: unknown): Pr
         throw Object.assign(new UnreachableError(`the host's browser check kept this machine out (403, ${connectAttempt} tries)`), { permanent: true });
       }
       const err = new Error(`${method} ${path} → ${res.status}: ${text.slice(0, 300)}`);
+      if (res.status === 503 && isHourlyLimit(text) && Date.now() - startedAt < HOURLY_LIMIT_MS) {
+        console.log(`${method} ${path} → ${text.slice(0, 120)}; trying again in 3 minutes`);
+        await sleep(180_000);
+        continue;
+      }
       // The database or the site is briefly down.
       if (res.status >= 502 && res.status <= 504) {
         if (await waitForSite(`${method} ${path} → ${res.status}${/^\s*</.test(text) ? "" : ` ${text.slice(0, 120)}`}`)) continue;

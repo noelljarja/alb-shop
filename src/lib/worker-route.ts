@@ -13,9 +13,11 @@ const DB_DOWN = new Set([
  * named by its code: the full message holds the query and can name the database user.
  */
 export function workerError(err: unknown): { status: number; error: string } {
-  const e = err as { message?: string; code?: string; cause?: { code?: string } };
+  const e = err as { message?: string; code?: string; cause?: { code?: string; message?: string } };
   const code = e.cause?.code ?? e.code;
-  if (code && DB_DOWN.has(code)) return { status: 503, error: `Database unavailable (${code})` };
+  // Which hourly limit it was, without the user name that stands next to it.
+  const limit = code === "ER_USER_LIMIT_REACHED" ? /'(max_\w+)' resource/.exec(e.cause?.message ?? e.message ?? "")?.[1] : undefined;
+  if (code && DB_DOWN.has(code)) return { status: 503, error: `Database unavailable (${code}${limit ? `: ${limit}` : ""})` };
   if (code) return { status: 500, error: `Database error (${code})` };
   return { status: 500, error: e.message?.startsWith("Failed query") ? "Database error" : (e.message ?? "Unknown error") };
 }

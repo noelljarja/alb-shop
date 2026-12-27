@@ -28,12 +28,13 @@ export async function claimShops(input: ClaimInput): Promise<ClaimedShop[]> {
       UPDATE shops SET lease_until = NOW() + INTERVAL ${LEASE_MINUTES} MINUTE, lease_run_id = ${runId}
       WHERE id = ${shopId} AND status IN ('active','error','pending') AND (lease_until IS NULL OR lease_until < NOW())`);
   } else {
+    // Shops nothing was read from yet go first: the queue of due shops can be two days long.
     await db.execute(sql`
       UPDATE shops SET lease_until = NOW() + INTERVAL ${LEASE_MINUTES} MINUTE, lease_run_id = ${runId}
       WHERE status IN ('active', 'error') AND next_sync_at <= NOW()
         AND (lease_until IS NULL OR lease_until < NOW())
         ${browser ? sql`` : sql`AND needs_browser = 0`}
-      ORDER BY next_sync_at ASC
+      ORDER BY (last_synced_at IS NULL AND consecutive_errors = 0 AND JSON_EXTRACT(sync_cursor, '$.seen') IS NULL) DESC, next_sync_at ASC
       LIMIT ${limit}`);
   }
   const rows = await db
