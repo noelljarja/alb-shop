@@ -100,5 +100,6 @@ export async function pruneOldData(): Promise<{ runs: number; clicks: number; pr
   const products = affected(
     (await db.execute(sql`DELETE FROM products WHERE active = 0 AND last_seen_at < NOW() - INTERVAL 90 DAY LIMIT 20000`)) as Exec,
   );
+  await db.execute(sql`DELETE FROM product_images WHERE product_id NOT IN (SELECT id FROM products)`);
   return { runs, clicks, products };
 }

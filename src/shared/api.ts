@@ -132,3 +132,10 @@ export const giftReviewRequest = z.object({
     .default([]),
 });
 export type GiftReviewRequest = z.input<typeof giftReviewRequest>;
+
+/** 384 bytes, base64: what the image model read from a photo (src/shared/image-search.ts). */
+export const vectorField = z.string().regex(/^[A-Za-z0-9+/]{512}$/);
+export const imageVectorsRequest = z.object({
+  images: z.array(z.object({ id: z.number().int().positive(), hash: z.string().regex(/^[0-9a-f]{16}$/), vector: vectorField.nullable() })).max(200),
+});
+export type ImageVectorsRequest = z.infer<typeof imageVectorsRequest>;

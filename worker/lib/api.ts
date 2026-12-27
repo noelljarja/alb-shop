@@ -1,7 +1,7 @@
 /** Client for the website's worker API (runs in GitHub Actions or locally). */
 import "dotenv/config";
 import { setDefaultAutoSelectFamilyAttemptTimeout } from "node:net";
-import type { CandidateInput, CategoryReviewRequest, ClaimRequest, FinishRequest, GiftReviewRequest, ProductsRequest, ShopInfoRequest } from "../../src/shared/api";
+import type { CandidateInput, CategoryReviewRequest, ClaimRequest, FinishRequest, GiftReviewRequest, ImageVectorsRequest, ProductsRequest, ShopInfoRequest } from "../../src/shared/api";
 import type { ClaimedShop } from "../../src/shared/types";
 
 const BASE = (process.env.WORKER_API_URL ?? process.env.SITE_URL ?? "http://localhost:3000").replace(/\/+$/, "");
@@ -115,6 +115,8 @@ export const api = {
       categories: string[];
     }>("GET", "/gift-review"),
   giftReviewAnswers: (req: GiftReviewRequest) => call<{ words: number; ideas: number }>("POST", "/gift-review", req),
+  photosToRead: (after: number) => call<{ images: { id: number; url: string; hash: string }[] }>("GET", `/image-vectors?after=${after}`),
+  storeVectors: (req: ImageVectorsRequest) => call<{ stored: number }>("POST", "/image-vectors", req),
   recategorizeShops: () => call<{ categories: { written: number; total: number }; shops: number[] }>("GET", "/recategorize"),
   recategorize: (shopId: number) => call<{ remapped: number; products: number }>("POST", "/recategorize", { shopId }),
 };

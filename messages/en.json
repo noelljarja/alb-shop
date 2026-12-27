@@ -78,7 +78,9 @@
   "category": {
     "subcategories": "Subcategories",
     "other": "Other",
-    "shopsInCategory": "Shops in this category"
+    "shopsInCategory": "Shops in this category",
+    "byPhoto": "Search by photo",
+    "testing": "Testing"
   },
   "countries": {
     "AL": "Albania",
@@ -157,5 +159,25 @@
     },
     "thanks": "Thank you! This makes the helper better.",
     "privacy": "Please don't write names or personal details. Requests the helper doesn't understand, and those you rate 👎, are kept for up to 30 days without any record of who wrote them, and are sent to Google Gemini to improve it."
+  },
+  "photo": {
+    "title": "Search by photo",
+    "trial": "We are still testing this feature, so results may be off. For now it only finds products from",
+    "choose": "Choose or take a photo",
+    "another": "Try another photo",
+    "yourPhoto": "Your photo",
+    "hint": "Works best when the photo shows only the product.",
+    "loading": "Getting the search ready: {percent}%",
+    "searching": "Looking for similar products…",
+    "found": "{count, plural, one {# similar product} other {# similar products}}",
+    "nothing": "No similar product found. Try a closer photo of the product.",
+    "privacy": "Your photo never leaves your device. The first time, about 25 MB are downloaded, so Wi-Fi is best.",
+    "error": {
+      "photo": "This photo cannot be opened. Try a JPG or PNG.",
+      "busy": "Too many searches at once. Wait a minute and try again.",
+      "other": "The search did not work. Please try again."
+    },
+    "mark": "Is the product small, or are there other things in the photo? Draw a box around it.",
+    "testing": "Testing"
   }
 }

@@ -1,0 +1,40 @@
+# Reads new product photos for the photo search (trial: the categories in src/shared/image-search.ts).
+# The image model is free and runs on GitHub's machine; no AI service and no key. See worker/images.ts.
+name: Read product photos
+
+on:
+  schedule:
+    - cron: "33 1 * * *" # once a day, 01:33 UTC
+  workflow_dispatch:
+
+concurrency:
+  group: images
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150 # 60 minutes of work and up to an hour's wait for the database's hourly limit
+    env:
+      WORKER_API_URL: ${{ secrets.WORKER_API_URL }}
+      WORKER_TOKEN: ${{ secrets.WORKER_TOKEN }}
+      TIME_BUDGET_MIN: "60"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      # Only here: it is large and the website does not use it.
+      - run: npm install --no-save --no-audit --no-fund onnxruntime-node@1.31.1
+      - uses: actions/cache@v4
+        with:
+          path: .cache/photo-model.onnx
+          key: photo-model-${{ hashFiles('src/shared/image-search.ts') }}
+          restore-keys: photo-model-
+      - name: Read photos
+        run: npx tsx worker/images.ts

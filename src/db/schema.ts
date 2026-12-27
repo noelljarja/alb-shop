@@ -13,6 +13,8 @@ import {
   index,
   uniqueIndex,
   primaryKey,
+  char,
+  customType,
 } from "drizzle-orm/mysql-core";
 import { sql } from "drizzle-orm";
 import type { AdapterConfig, SyncCursor } from "@/shared/types";
@@ -153,6 +155,18 @@ export const products = mysqlTable(
     // FULLTEXT index is created in a custom migration (drizzle-kit has no mysql fulltext helper).
   ],
 );
+
+const bytes = customType<{ data: Buffer; config: { length: number } }>({ dataType: (c) => `varbinary(${c?.length ?? 255})` });
+
+/** What the image model read from a product's photo, for the photo search (src/shared/image-search.ts). */
+export const productImages = mysqlTable("product_images", {
+  productId: bigint("product_id", { mode: "number" }).primaryKey(),
+  /** Of the photo's address: a new photo is read again. */
+  imageHash: char("image_hash", { length: 16 }).notNull(),
+  /** Null: the photo could not be read. */
+  vector: bytes("vector", { length: 384 }),
+  checkedAt: datetime("checked_at").notNull().default(now),
+});
 
 export const syncRuns = mysqlTable(
   "sync_runs",

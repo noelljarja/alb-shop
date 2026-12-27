@@ -50,6 +50,13 @@
       "when": 1797947025795,
       "tag": "0006_gift_chats",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "5",
+      "when": 1798407675777,
+      "tag": "0007_photo_search",
+      "breakpoints": true
     }
   ]
 }

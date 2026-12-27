@@ -78,7 +78,9 @@
   "category": {
     "subcategories": "Nënkategoritë",
     "other": "Të tjera",
-    "shopsInCategory": "Dyqanet në këtë kategori"
+    "shopsInCategory": "Dyqanet në këtë kategori",
+    "byPhoto": "Kërko me foto",
+    "testing": "Në testim"
   },
   "countries": {
     "AL": "Shqipëri",
@@ -157,5 +159,25 @@
     },
     "thanks": "Faleminderit! Kështu ndihmësi përmirësohet.",
     "privacy": "Mos shkruaj emra ose të dhëna personale. Kërkesat që ndihmësi nuk i kupton dhe ato që i vlerëson me 👎 ruhen deri në 30 ditë, pa të dhëna se kush i shkroi, dhe i dërgohen Google Gemini për ta përmirësuar."
+  },
+  "photo": {
+    "title": "Kërko me foto",
+    "trial": "Po e testojmë këtë veçori, ndaj rezultatet mund të mos jenë të sakta. Tani për tani gjen vetëm produkte nga",
+    "choose": "Zgjidh ose bëj një foto",
+    "another": "Provo një foto tjetër",
+    "yourPhoto": "Fotoja jote",
+    "hint": "Funksionon më mirë kur në foto duket vetëm produkti.",
+    "loading": "Po përgatitet kërkimi: {percent}%",
+    "searching": "Po kërkohen produkte të ngjashme…",
+    "found": "{count, plural, one {# produkt i ngjashëm} other {# produkte të ngjashme}}",
+    "nothing": "Nuk u gjet asnjë produkt i ngjashëm. Provo një foto më të afërt të produktit.",
+    "privacy": "Fotoja nuk largohet nga pajisja jote. Herën e parë shkarkohen rreth 25 MB, prandaj më mirë përdor Wi-Fi.",
+    "error": {
+      "photo": "Kjo foto nuk mund të hapet. Provo një JPG ose PNG.",
+      "busy": "Shumë kërkime njëherësh. Prit një minutë dhe provo përsëri.",
+      "other": "Kërkimi nuk funksionoi. Provo përsëri."
+    },
+    "mark": "Produkti është i vogël ose ka gjëra të tjera në foto? Vizato një kuti rreth tij.",
+    "testing": "Në testim"
   }
 }

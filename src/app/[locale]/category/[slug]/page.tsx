@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Camera } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { getCategoryBySlug } from "@/lib/queries";
 import { catName } from "@/lib/format";
 import { SearchView } from "@/components/SearchView";
+import { hasPhotoSearch } from "@/lib/image-search";
 import { CategoryIcon } from "@/components/CategoryIcon";
 
 export const dynamic = "force-dynamic";
@@ -33,6 +35,12 @@ export default async function CategoryPage({ params, searchParams }: { params: P
           </span>
           {catName(cat, locale)}
         </h1>
+        {hasPhotoSearch(slug) && (
+          <Link href="/photo" className="mt-3 inline-flex items-center gap-2 rounded-full border border-stone-300 bg-white px-3 py-1.5 text-sm hover:border-secondary hover:text-secondary-deep">
+            <Camera className="h-4 w-4" aria-hidden /> {t("byPhoto")}
+            <span className="rounded-full bg-secondary px-2 py-0.5 text-xs font-semibold text-white">{t("testing")}</span>
+          </Link>
+        )}
       </div>
       {cat.children.length > 0 && (
         <div className="flex flex-wrap gap-2">
